@@ -101,7 +101,7 @@ export function createSheets({ spreadsheetId, tab, getToken, fetcher = fetch }: 
     refs.forEach((ref, i) => {
       const entry = rowToEntry(body.valueRanges?.[i]?.values?.[0] ?? [], ref.row);
       if (!entry || !sameText(entry.details, ref.details) || !sameText(entry.client, ref.client)) {
-        throw new ConflictError(`Row ${ref.row} has changed in the sheet. Refresh and try again.`);
+        throw new ConflictError(`Row ${ref.row} has changed in the sheet.`);
       }
     });
     await call('/values:batchUpdate', {

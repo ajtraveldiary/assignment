@@ -1,6 +1,6 @@
 Ledger is the interface for the assignment tracker: a phone-first app over the **Data** sheet of *Assignment Data*, where every row is one piece of work for one client. The app does three jobs, in this order of importance: **add an entry** from pasted text, show **what needs doing** (deadlines), and show **who still owes money**. Design every screen so the owner can answer "what's due, what's late, who hasn't paid" with one thumb, standing up, in under five seconds.
 
-The look is a **split-complementary** palette: one hue (blue) plus the two neighbours of its opposite (orange and amber). It is livelier than monochrome and calmer than complementary. Blue carries the structure: a blue-tinted page (`bg`), white cards (`surface`), blue-grey hairlines, slate text and deep-blue titles. Orange and amber are kept for small highlights. Inter throughout, and **compact density** so a long list of entries can be scanned without scrolling forever. Blue fills mean "you can act here". The four status colours mean the same thing on every screen.
+The look is **calm neutral**, for SaaS apps, dashboards and internal tools. Greys carry the structure and the content carries the colour: a near-white page (`bg`), white cards (`surface`) edged in light grey, zinc text and text-coloured headings. Blue (`primary`) is only for actions and links. A sky accent is kept for small highlights. Inter throughout, at **comfortable density**, so rows breathe and are easy to hit with a thumb. The four status colours mean the same thing on every screen.
 
 ## Content
 
@@ -18,7 +18,7 @@ The sheet's **Payment Status** column (L) holds three values. The app shows them
 | --- | --- | --- | --- | --- |
 | `Yet to Submit`, deadline passed | **Overdue** | `error` on `error-bg` | `alert-circle` | Work not delivered and late. Computed, never written to the sheet. |
 | `Yet to Submit` | **Due** | `warning` on `warning-bg` | `clock` | Work still to deliver. |
-| `Done, Payment pending` (any case) | **Payment pending** | `info` on `info-bg` | `indian-rupee` | Delivered, client hasn't paid. |
+| `Done, Payment pending` (any case) | **Payment pending** | `info` on `info-bg` (neutral grey) | `indian-rupee` | Delivered, client hasn't paid. |
 | `Recd` | **Received** | `success` on `success-bg` | `check` | Closed. |
 
 Every status shows its **icon and its word**, always together, on every screen: in a StatusBadge, in a row's deadline word, in a stat card label, in a section title. Never rely on colour alone, and never use a status colour for anything that is not that status. The parse preview borrows the same meanings: read = `success`, guessed = `warning`, missing = `error`.
@@ -40,21 +40,19 @@ Every status shows its **icon and its word**, always together, on every screen: 
 ### Colour
 Every colour is a CSS variable in `tokens.css`. Screens never contain a hex value.
 
-- **Page and surfaces.** The page is `bg` (#eff6ff, the palette tint of the main blue). Cards, lists, tables, inputs, the nav and sheets are `surface` (#ffffff). There are only these two levels. `bg` also marks table headers, hovered rows and the highlighted row.
-- **Text.** `text` (#0f172a, slate) for row titles, amounts and body. `text-muted` (#5b6b80) for captions, column headers, client names under a title and inactive tabs. Money amounts stay in `text`, even on the Money tab.
-- **Borders.** `border` (#dbe4f0, blue-grey) is the hairline between rows and around cards, and the resting edge of every text field, select and the paste box. On hover, fields, buttons and cards darken to `border-control` (the muted colour). On focus, fields turn `focus` blue.
-- **Main hue: blue, for structure.** `primary` (#2563eb) is actions and links (the Add entry button, Save to sheet, ghost and text links, the active tab, the focus ring) and the selected segment and chips (`primary` fill, `on-primary` text). `primary-strong` (#1d4ed8) is the deeper shade: screen, section, sheet and app bar titles, and the hover of every primary fill.
-- **Highlight 1: orange.** `accent` (#ea580c) underlines the current month in MonthBars.
-- **Highlight 2: amber.** `accent-2` (#ca8a04) is the short bar above the headline figure (`.lg-hero`).
-- **Highlight rules.** Both highlights are marks only, never text and never behind text: they are too light to pass contrast as text. Each appears at most once per screen. **Never put both highlights on the same element.** Anything new that needs a highlight takes one of the two, not both, and not a third colour.
-- **Status.** `success`, `warning`, `error` and `info`, each with a `-bg` partner for badges (see the status table). Use the strong colour for icons and status words on `surface` and `bg`. `warning` (Due) is close to amber and `error` (Overdue) is close to orange. Statuses always carry their icon and word, so a plain highlight mark is never read as a status. Keep highlights to bars and underlines so they stay visually apart from badges and status words.
-- **Avoid:** a third bright colour for decoration. If something needs emphasis beyond the two highlights, use weight (500 or 600), not colour.
+- **Page and surfaces.** The page is `bg` (#fafafa). Cards, lists, tables, inputs, the nav and sheets are `surface` (#ffffff) and stand apart from the page by their `border` hairline. `tint` is a faint grey wash (derived from `text` over `surface`) for table headers, hovered rows and ghost-button hover.
+- **Text.** `text` (#18181b) for headings, row titles, amounts and body. `text-muted` (#71717a) for captions, column headers, client names under a title and inactive tabs. Headings are `text`, not blue.
+- **Borders.** `border` (#e4e4e7) is the hairline between rows and around cards, and the resting edge of every text field, select and the paste box. On hover, fields, buttons and cards darken to `border-control` (the muted colour). On focus, fields turn `focus` blue.
+- **Blue, for actions and links only.** `primary` (#2563eb) with `on-primary` (#ffffff) text: the Add entry button, Save to sheet, ghost and text links, the active tab, the focus ring, and the selected segment and chips. `primary-strong` is the hover of every primary fill (the primary mixed 15% toward black). Nothing that isn't an action or a link is blue.
+- **Accent, for highlights only.** `accent` (#0ea5e9) is the short mark above the headline figure (`.lg-hero`) and the underline of the current month in MonthBars. It is a mark only: never text, never a fill behind text.
+- **Status.** `success`, `warning`, `error` and `info`, each with a `-bg` partner for badges (see the status table). `info` (Payment pending) is a neutral grey so it never reads as an action. Status colours mean their status and nothing else.
+- **Avoid:** a second bright colour for decoration. If something needs emphasis, use weight (500 or 600) or size, not colour.
 
 ### Type
-- **Inter** only, loaded from Google Fonts at weights **400, 500 and 600** by `components/bundle.css`. Don't add a second sans-serif, and don't use weight 700: the look is a regular dashboard, not bold.
+- **Inter** for headings (`--font-heading`) and body (`--font-sans`), loaded from Google Fonts at weights **400, 500 and 600** (linked in the app's `index.html` and imported by `components/bundle.css` for the previews). Don't add a second sans-serif, and don't use weight 700: the look is a regular dashboard, not bold.
 - **Hierarchy by weight:** 600 for headings and figures, 500 for labels, buttons, titles in rows and anything that must stand out, 400 for everything else.
 - **Line height:** about 1.55 for body text and about 1.1 for headings and figures.
-- **Scale (compact):**
+- **Scale:**
   - `figure-xl` 32
   - `screen-title` and `figure` 24
   - `heading` 16
@@ -66,20 +64,20 @@ Every colour is a CSS variable in `tokens.css`. Screens never contain a hex valu
 - Give each screen at most one `figure-xl`: the number that screen exists for.
 
 ### Density, spacing and layout
-- **Compact everywhere.** Rows are `row-h` (36px). Two-line rows are 52px: one row plus one 16px caption line. Buttons, inputs, selects, chips and the segmented control are all `control-h` (32px). The gap between cards is 12px.
-- **Spacing comes only from the scale:** `space-4`, `space-6`, `space-8`, `space-12`, `space-16`, `space-24`. Row padding is 8px top and bottom and 12px at the sides. Card padding is 12px. The phone screen gutter is 16px. There is 24px above a section header.
-- **Touch.** On phones, keep 44px tap areas even though rows are tighter. On touch screens (`pointer: coarse`), compact controls get an invisible 44px hit area and table rows grow to 44px. The Add entry button is 44px tall everywhere. Keep at least 8px between adjacent controls so hit areas don't overlap.
-- **Grid.** Everything aligns to a 4px grid. Left edges of titles, captions and cell text line up on the 12px row padding. Numbers right-align.
-- **Phone first:** build at 390px wide. The bottom nav (`nav-h`, 56px, plus the safe-area inset) holds three tabs: **Today**, **Money** and **Entries**. The **Add entry** button floats above it, bottom-right, on every tab.
-- **768px and wider:** the Entries tab becomes a DataTable, and the dashboard sections sit in two columns. Lists keep a 560px maximum width.
+- **Comfortable everywhere.** Rows are `row-h` (48px). Two-line rows are 60px: a 20px title and a 16px caption inside 12px top and bottom padding. Buttons, inputs, selects, chips and the segmented control are all `control-h` (40px). The gap between cards is 16px.
+- **Spacing comes only from the scale:** `space-4`, `space-8`, `space-12`, `space-16`, `space-24`, `space-32`, `space-48`. Row padding is 12px top and bottom and 16px at the sides. Card padding is 16px. The phone screen gutter is 16px. Sheets have 24px padding. There is 32px above a section header.
+- **Touch.** On touch screens (`pointer: coarse`), 40px controls get an invisible 44px hit area and table rows are at least 44px. The Add entry button is 48px tall. Keep at least 8px between adjacent controls so hit areas don't overlap.
+- **Grid.** Everything aligns to a 4px grid. Left edges of titles, captions and cell text line up on the 16px row padding. Numbers right-align.
+- **Phone first:** build at 390px wide. The bottom nav (`nav-h`, 64px, plus the safe-area inset) holds three tabs: **Today**, **Money** and **Entries**. The **Add entry** button floats above it, bottom-right, on every tab.
+- **768px and wider:** the dashboard sections sit in two columns; from 1024px the Entries tab becomes a DataTable. Lists keep a 560px maximum width.
 
 ### Surfaces, radius and shadow
-- **Radius.** One radius, `radius` (6px), on every corner: buttons, inputs, badges, cards, sheets and the Add entry button.
+- **Radius.** One radius, `radius` (10px), on every corner: buttons, inputs, badges, cards, sheets and the Add entry button.
 - **Cards and lists** have a 1px `border` and **no shadow**.
 - **Shadows** are only for things that float over content: `shadow-float` for the Add entry button and toasts, and `shadow-sheet` for bottom sheets.
 
 ### States and motion
-- **Hover** (on pointer devices): fields, secondary buttons and cards darken their border to `border-control`, rows and ghost buttons take `bg`, and primary buttons darken slightly.
+- **Hover** (on pointer devices): fields, secondary buttons and cards darken their border to `border-control`, rows and ghost buttons take `tint`, and primary buttons darken to `primary-strong`.
 - **Focus:** a 2px solid `focus` ring (the primary blue) with a 2px offset on every interactive element. Fields swap their border to `focus`.
 - **Disabled:** 45% opacity, and the cursor shows not-allowed.
 - **Invalid:** a 2px `error` edge, plus help text in `error` with an `alert-circle` icon.
@@ -87,7 +85,7 @@ Every colour is a CSS variable in `tokens.css`. Screens never contain a hex valu
 - **Loading:** skeleton rows in `border` at the real row height, not spinners. Writes show the button's own pending label ("Saving…").
 
 ### Themes
-Light and dark follow the system setting. The app sets `data-theme` on `<html>` from `matchMedia('(prefers-color-scheme: dark)')`, listens for changes, and lets a user override win (kept in localStorage). Dark values: `bg` #0b1120, `surface` #131c2e, `text` #f1f5f9, `text-muted` #94a3b8, `border` #1f2a40, `primary` #3b82f6, `primary-strong` #60a5fa, `accent` #f97316, `accent-2` #eab308. The status colours have dark pairs from the same colour families (light text on a deep tint), so badges stay calm on a dark page.
+Light and dark follow the system setting. The app sets `data-theme` on `<html>` from `matchMedia('(prefers-color-scheme: dark)')`, listens for changes, and lets a user override win (kept in localStorage). Dark values: `bg` #09090b, `surface` #18181b, `text` #fafafa, `text-muted` #a1a1aa, `border` #27272a, `primary` #3b82f6 with `on-primary` #ffffff. The accent stays #0ea5e9. The status colours have dark pairs from the same colour families (light text on a deep tint), so badges stay calm on a dark page.
 
 ## Iconography
 - Use **Lucide** icons (`lucide-react` in the app), outline only, at stroke 2. Sizes: 16px in controls and rows, 14px in badges and status words, 20px in the nav and the Add entry button. Icons take `currentColor`.
@@ -98,4 +96,4 @@ Light and dark follow the system setting. The app sets `data-theme` on `<html>` 
 ## Using this system
 - Load `project/tokens.css`, then `project/components/bundle.css`. Components are CSS classes with the `lg-` prefix; each component's README gives its markup. There is no JavaScript bundle: the app supplies the behaviour (React).
 - Read every colour, gap, size and corner from a token: `var(--primary)`, `var(--space-12)`, `var(--control-h)`, `var(--radius)`. If a value you need doesn't exist, add a token rather than writing a raw value.
-- With Tailwind, map the theme to the same variables (`colors: { bg: 'var(--bg)', primary: 'var(--primary)', … }`, `spacing: { 1: 'var(--space-4)', … }`) and don't enable Tailwind's default palette. That way one source still drives every screen.
+- With Tailwind, map the theme to the same variables (`colors: { bg: 'var(--bg)', primary: 'var(--primary)', … }`, `spacing: { 1: 'var(--space-4)', 2: 'var(--space-8)', 3: 'var(--space-12)', 4: 'var(--space-16)', 6: 'var(--space-24)', 8: 'var(--space-32)', 12: 'var(--space-48)' }, borderRadius: { DEFAULT: 'var(--radius)' }`) and don't enable Tailwind's default palette. That way one source still drives every screen.

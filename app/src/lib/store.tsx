@@ -19,6 +19,8 @@ interface Data {
   readonly doneBy: string[];
   readonly today: number;
   readonly sheetUrl: string;
+  /** When this copy of the sheet was read, in ms since the epoch. */
+  readonly loadedAt: number;
 }
 
 interface StoreValue {
@@ -28,14 +30,19 @@ interface StoreValue {
   readonly toast: Toast | null;
   refresh(): Promise<void>;
   showToast(message: string, action?: Toast['action']): void;
-  /** Throws an ApiError the caller shows in place. On success the entries update and a toast confirms it. */
+  /**
+   * Throws an ApiError the caller shows in place. On success the entries update and a toast confirms it.
+   * If a row was changed in the sheet meanwhile, the sheet is reloaded before the error is thrown.
+   */
   setStatus(entries: readonly ViewEntry[], status: SheetStatus, message: string): Promise<void>;
   save(entries: readonly NewEntryInput[]): Promise<void>;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
 
-const toData = (p: EntriesPayload): Data => ({ ...p, entries: withStatus(p.entries, p.today) });
+const HTTP_CONFLICT = 409;
+
+const toData = (p: EntriesPayload, loadedAt: number): Data => ({ ...p, loadedAt, entries: withStatus(p.entries, p.today) });
 
 interface StoreProviderProps {
   readonly children: ReactNode;
@@ -60,9 +67,11 @@ export function StoreProvider({ children, onSignedOut }: StoreProviderProps) {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      setData(toData(await api.entries()));
+      const payload = await api.entries();
+      const now = Date.now();
+      setData(toData(payload, now));
       setError(null);
-      loadedAt.current = Date.now();
+      loadedAt.current = now;
     } catch (e: unknown) {
       handleAuth(e);
       setError(e instanceof Error ? e.message : 'Could not load the sheet.');
@@ -93,6 +102,11 @@ export function StoreProvider({ children, onSignedOut }: StoreProviderProps) {
         await api.setStatus(targets.map(toRowRef), status);
       } catch (e: unknown) {
         handleAuth(e);
+        if (e instanceof ApiError && e.status === HTTP_CONFLICT) {
+          // Someone edited the sheet directly: load their change so the user sees it before retrying.
+          await refresh();
+          throw new ApiError(e.status, `${e.message} The latest data is loaded now. Check it and try again.`);
+        }
         throw e;
       }
       const rows = new Set(targets.map((t) => t.row));
@@ -104,7 +118,7 @@ export function StoreProvider({ children, onSignedOut }: StoreProviderProps) {
       });
       showToast(message);
     },
-    [handleAuth, showToast],
+    [handleAuth, refresh, showToast],
   );
 
   const save = useCallback(

@@ -3,6 +3,7 @@ import { CircleAlert, Moon, Sun, SunMoon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { formatWeekdayDate, relativeDeadline } from '../../shared/dates';
 import { EntryRow } from '../components/EntryRow';
+import { RefreshButton } from '../components/RefreshButton';
 import { STATUS_ICON } from '../components/status';
 import { summariseToday, sumAmount, type ViewEntry } from '../lib/derive';
 import { formatCount, formatRupees, plural } from '../lib/format';
@@ -47,6 +48,7 @@ export function Today({ entries, today, onOpen }: TodayProps) {
         <h1 className="lg-screen__title">Today</h1>
         <span className="app-top-end">
           <span className="lg-screen__date">{formatWeekdayDate(today, today)}</span>
+          <RefreshButton />
           <ThemeButton />
         </span>
       </div>

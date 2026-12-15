@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { formatShortDate } from '../../shared/dates';
 import { EntryRow } from '../components/EntryRow';
+import { RefreshButton } from '../components/RefreshButton';
 import { StatusBadge } from '../components/status';
 import { filterEntries, sumAmount, type EntryFilter, type StatusFilter, type ViewEntry } from '../lib/derive';
 import { formatRupees, plural } from '../lib/format';
@@ -96,7 +97,10 @@ export function Entries({ entries, today, doneBy, params, onOpen }: EntriesProps
     <>
       <div className="lg-screen__top">
         <h1 className="lg-screen__title">Entries</h1>
-        <span className="lg-screen__date">{plural(list.length, 'entry', 'entries')} · {formatRupees(sumAmount(list))}</span>
+        <span className="app-top-end">
+          <span className="lg-screen__date">{plural(list.length, 'entry', 'entries')} · {formatRupees(sumAmount(list))}</span>
+          <RefreshButton />
+        </span>
       </div>
 
       <div className="app-filters">

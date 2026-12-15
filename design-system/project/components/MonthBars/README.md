@@ -11,7 +11,7 @@ A six-month chart on the Money tab. Each bar stacks **Received** (`success`) und
 Group by deadline month, the same way as the sheet's Month column.
 
 **Do:**
-- Mark the current month with `is-current`. It underlines the label in `accent` (orange, highlight 1). The hero above uses `accent-2` (amber), so keep the two on separate elements.
+- Mark the current month with `is-current`. It underlines the label in `accent` (sky, highlights only). Pending is a neutral grey (`info`) and received is `success`; never colour the bars blue, because blue means an action.
 - Tapping a bar opens that month's entries.
 - Give every bar an `aria-label` such as "Nov: ₹20,500 received, ₹48,000 pending".
 

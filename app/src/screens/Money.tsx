@@ -1,6 +1,7 @@
 // Money: who owes what, and six months of billed work.
 import { useMemo } from 'react';
 import { formatShortDate } from '../../shared/dates';
+import { RefreshButton } from '../components/RefreshButton';
 import { STATUS_ICON } from '../components/status';
 import { monthBars, owedByClient, sumAmount, type ClientOwed, type ViewEntry } from '../lib/derive';
 import { formatRupees, plural } from '../lib/format';
@@ -28,6 +29,7 @@ export function Money({ entries, today, onOpenClient }: MoneyProps) {
     <>
       <div className="lg-screen__top">
         <h1 className="lg-screen__title">Money</h1>
+        <RefreshButton />
       </div>
 
       <section className="lg-hero" aria-label="Money owed">

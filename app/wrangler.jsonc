@@ -2,6 +2,7 @@
   // Ledger: one Worker serves the built app (dist/) and the /api routes.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ledger",
+  "account_id": "4d2c2b4ca831c58d05db412df6452647",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {

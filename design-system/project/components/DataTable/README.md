@@ -4,7 +4,7 @@ The Entries tab on a screen 768px or wider: every row of the Data sheet in a den
 
 **Markup:** `<div class="lg-table-wrap"><table class="lg-table"><thead><tr><th>#</th>…<th class="is-num">Amount</th></tr></thead><tbody><tr><td class="is-muted">2431</td><td class="lg-table__title">Case Study Analysis</td>…<td class="is-num">₹3,000</td></tr></tbody></table></div>`
 
-Rows are 36px (`row-h`). On touch screens they grow to 44px (`tap`). The table turns on tabular numbers, so amounts and row numbers line up. The header row sticks while the wrapper scrolls.
+Rows are 48px (`row-h`), which already clears the 44px touch target (`tap`). The table turns on tabular numbers, so amounts and row numbers line up. The header row sticks while the wrapper scrolls.
 
 **The consumer provides:**
 - the columns, in this order: # (A), Assignment (B), Client (I), Deadline (G), Done by (K), Status (L plus the deadline), Amount (J)
@@ -19,4 +19,4 @@ Rows are 36px (`row-h`). On touch screens they grow to 44px (`tap`). The table t
 **Don't:**
 - Zebra-stripe rows. Hairlines carry the structure.
 - Show the AI score, plagiarism or score columns by default.
-- Shrink rows below 36px.
+- Shrink rows below 48px.

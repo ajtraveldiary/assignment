@@ -11,7 +11,9 @@ export function readThemeChoice(): ThemeChoice {
 function apply(choice: ThemeChoice): void {
   const dark = choice === 'dark' || (choice === 'system' && media.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1120' : '#eff6ff');
+  // The browser bar matches the page: read --bg from tokens.css rather than repeating the hex here.
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
 }
 
 export function setThemeChoice(choice: ThemeChoice): void {
