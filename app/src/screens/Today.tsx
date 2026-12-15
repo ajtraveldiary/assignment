@@ -1,11 +1,11 @@
-// Today: what's late, what's due this week, and what is owed.
-import { CircleAlert, Moon, Sun, SunMoon } from 'lucide-react';
+// Today: what's late, what's due this week, and what is owed. The search narrows the two lists; Enter takes it to Entries.
+import { CircleAlert, Moon, Search, Sun, SunMoon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { formatWeekdayDate, relativeDeadline } from '../../shared/dates';
 import { EntryRow } from '../components/EntryRow';
 import { RefreshButton } from '../components/RefreshButton';
 import { STATUS_ICON } from '../components/status';
-import { summariseToday, sumAmount, type ViewEntry } from '../lib/derive';
+import { searchEntries, summariseToday, sumAmount, type ViewEntry } from '../lib/derive';
 import { formatCount, formatRupees, plural } from '../lib/format';
 import { hrefFor, navigate } from '../lib/router';
 import { nextTheme, readThemeChoice, setThemeChoice, type ThemeChoice } from '../lib/theme';
@@ -35,8 +35,32 @@ function ThemeButton() {
   );
 }
 
+function TodaySearch({ query, onChange }: { readonly query: string; readonly onChange: (q: string) => void }) {
+  const q = query.trim();
+  const searchAll = () => navigate('entries', { q });
+  return (
+    <form role="search" className="app-today-search" onSubmit={(e) => { e.preventDefault(); if (q) searchAll(); }}>
+      <label className="lg-field app-search">
+        <span className="app-visually-hidden">Search overdue and due this week</span>
+        <Search className="lg-icon app-search__icon" aria-hidden />
+        <input className="lg-field__input" type="search" inputMode="search" enterKeyHint="search" placeholder="Search title, client or remarks" value={query} onChange={(e) => onChange(e.target.value)} />
+      </label>
+      {q && (
+        <a className="lg-section__link app-today-search__all" href={`${hrefFor('entries')}?${new URLSearchParams({ q })}`} onClick={(e) => { e.preventDefault(); searchAll(); }}>
+          Search all entries for “{q}”
+        </a>
+      )}
+    </form>
+  );
+}
+
 export function Today({ entries, today, onOpen }: TodayProps) {
   const s = useMemo(() => summariseToday(entries, today), [entries, today]);
+  const [query, setQuery] = useState('');
+  const overdue = useMemo(() => searchEntries(s.overdue, query), [s.overdue, query]);
+  const dueThisWeek = useMemo(() => searchEntries(s.dueThisWeek, query), [s.dueThisWeek, query]);
+  const searching = query.trim() !== '';
+  const q = query.trim() || undefined;
   const Owed = STATUS_ICON.owed;
   const Due = STATUS_ICON.due;
   const Paid = STATUS_ICON.paid;
@@ -84,32 +108,34 @@ export function Today({ entries, today, onOpen }: TodayProps) {
         </a>
       </div>
 
+      <TodaySearch query={query} onChange={setQuery} />
+
       <div className="app-columns">
         <section>
           <header className="lg-section lg-section--overdue">
             <h2 className="lg-section__title"><CircleAlert className="lg-icon" aria-hidden />Overdue</h2>
-            <span className="lg-section__count">{formatCount(s.overdue.length)}</span>
-            {s.overdue.length > LIST_LIMIT && (
-              <a className="lg-section__link" href={`${hrefFor('entries')}?status=due`} onClick={(e) => { e.preventDefault(); navigate('entries', { status: 'due' }); }}>See all</a>
+            <span className="lg-section__count">{formatCount(overdue.length)}</span>
+            {overdue.length > LIST_LIMIT && (
+              <a className="lg-section__link" href={`${hrefFor('entries')}?${new URLSearchParams({ status: 'due', ...(q ? { q } : {}) })}`} onClick={(e) => { e.preventDefault(); navigate('entries', { status: 'due', q }); }}>See all</a>
             )}
           </header>
-          {s.overdue.length === 0 ? (
-            <p className="app-empty">Nothing overdue.</p>
+          {overdue.length === 0 ? (
+            <p className="app-empty">{searching ? 'No overdue entries match.' : 'Nothing overdue.'}</p>
           ) : (
-            <ul className="lg-list">{s.overdue.slice(0, LIST_LIMIT).map((e) => <EntryRow key={e.row} entry={e} today={today} onOpen={onOpen} />)}</ul>
+            <ul className="lg-list">{overdue.slice(0, LIST_LIMIT).map((e) => <EntryRow key={e.row} entry={e} today={today} onOpen={onOpen} />)}</ul>
           )}
         </section>
 
         <section>
           <header className="lg-section">
             <h2 className="lg-section__title"><Due className="lg-icon" aria-hidden />Due this week</h2>
-            <span className="lg-section__count">{formatCount(s.dueThisWeek.length)}</span>
-            <span className="lg-section__total lg-num">{formatRupees(sumAmount(s.dueThisWeek))}</span>
+            <span className="lg-section__count">{formatCount(dueThisWeek.length)}</span>
+            <span className="lg-section__total lg-num">{formatRupees(sumAmount(dueThisWeek))}</span>
           </header>
-          {s.dueThisWeek.length === 0 ? (
-            <p className="app-empty">Nothing due in the next 7 days.</p>
+          {dueThisWeek.length === 0 ? (
+            <p className="app-empty">{searching ? 'Nothing due this week matches.' : 'Nothing due in the next 7 days.'}</p>
           ) : (
-            <ul className="lg-list">{s.dueThisWeek.map((e) => <EntryRow key={e.row} entry={e} today={today} onOpen={onOpen} />)}</ul>
+            <ul className="lg-list">{dueThisWeek.map((e) => <EntryRow key={e.row} entry={e} today={today} onOpen={onOpen} />)}</ul>
           )}
         </section>
       </div>

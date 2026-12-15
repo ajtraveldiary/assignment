@@ -103,6 +103,15 @@ export interface EntryFilter {
 const matchesStatus = (e: ViewEntry, f: StatusFilter) =>
   f === 'all' || (f === 'due' ? e.status === 'due' || e.status === 'overdue' : e.status === f);
 
+/** `q` must already be trimmed and lower-cased. Matches title, client, remarks and number. */
+const matchesQuery = (e: ViewEntry, q: string) => !q || `${e.details} ${e.client} ${e.remarks} ${e.no}`.toLowerCase().includes(q);
+
+/** The entries that match a free-text search, in their original order; the same list when the search is blank. */
+export function searchEntries<T extends ViewEntry>(list: readonly T[], query: string): readonly T[] {
+  const q = query.trim().toLowerCase();
+  return q ? list.filter((e) => matchesQuery(e, q)) : list;
+}
+
 /** Due work sorts by deadline (late first); everything else newest row first. */
 export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter): ViewEntry[] {
   const q = filter.q.trim().toLowerCase();
@@ -111,7 +120,7 @@ export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter
     if (!matchesStatus(e, filter.status)) return false;
     if (by.size > 0 && !by.has(e.doneBy.toLowerCase())) return false;
     if (filter.month && (e.deadline === null || monthKey(e.deadline) !== filter.month)) return false;
-    return !q || `${e.details} ${e.client} ${e.remarks} ${e.no}`.toLowerCase().includes(q);
+    return matchesQuery(e, q);
   });
   return filter.status === 'due' ? result.sort(byDeadline) : result.sort((a, b) => b.row - a.row);
 }

@@ -30,6 +30,9 @@
 /* The 16px search icon sits in the field's 12px inset, then 8px to the text. */
 .app-search .lg-field__input { padding-left: calc(var(--space-12) + 16px + var(--space-8)); }
 .app-search__icon { position: absolute; left: var(--space-12); bottom: calc((var(--control-h) - 16px) / 2); color: var(--text-muted); pointer-events: none; }
+/* Today's search sits between the stat cards and the Overdue list; the section below keeps its own top padding. */
+.app-today-search { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-24); }
+.app-today-search__all { align-self: flex-start; margin-left: 0; }
 .app-more { margin: var(--space-24) auto 0; display: flex; }
 .app-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .app-skeleton > li { height: var(--row-h); margin: var(--space-12) var(--space-16); background: var(--border); border-radius: var(--radius); }

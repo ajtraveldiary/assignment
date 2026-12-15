@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toSerial } from '../../shared/dates';
 import type { Entry } from '../../shared/entries';
-import { filterEntries, monthBars, owedByClient, summariseToday, sumAmount, withStatus, type ViewEntry } from './derive';
+import { filterEntries, monthBars, owedByClient, searchEntries, summariseToday, sumAmount, withStatus, type ViewEntry } from './derive';
 
 const s = (year: number, month: number, day: number) => toSerial({ year, month, day });
 const TODAY = s(2026, 12, 15);
@@ -153,5 +153,24 @@ describe('filterEntries', () => {
     expect(filterEntries(sample, { status: 'all', by: [], q: '  meera  ' }).map((e) => e.row)).toEqual([6, 4, 2]);
     expect(filterEntries(sample, { status: 'all', by: [], q: '12 SLIDES' }).map((e) => e.row)).toEqual([3]);
     expect(filterEntries(sample, { status: 'all', by: [], q: '104' }).map((e) => e.row)).toEqual([5]);
+  });
+});
+
+describe('searchEntries', () => {
+  const list = [
+    makeView({ row: 9, no: '201', details: 'Health Policy', client: 'Meera', remarks: '2500 words' }),
+    makeView({ row: 3, no: '202', details: 'Marketing Slides', client: 'Joel', remarks: 'urgent' }),
+  ];
+
+  it('returns the same list when the query is blank', () => {
+    expect(searchEntries(list, '   ')).toBe(list);
+  });
+
+  it('matches title, client, remarks and number regardless of case, keeping order', () => {
+    expect(searchEntries(list, 'health').map((e) => e.row)).toEqual([9]);
+    expect(searchEntries(list, ' JOEL ').map((e) => e.row)).toEqual([3]);
+    expect(searchEntries(list, 'urgent').map((e) => e.row)).toEqual([3]);
+    expect(searchEntries(list, '201').map((e) => e.row)).toEqual([9]);
+    expect(searchEntries(list, 'nothing like this')).toEqual([]);
   });
 });
