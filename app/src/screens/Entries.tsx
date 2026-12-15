@@ -97,7 +97,7 @@ export function Entries({ entries, today, doneBy, params, onOpen }: EntriesProps
     <>
       <div className="lg-screen__top">
         <h1 className="lg-screen__title">Entries</h1>
-        <span className="app-top-end">
+        <span className="app-top-end app-top-end--tight">
           <span className="lg-screen__date">{plural(list.length, 'entry', 'entries')} · {formatRupees(sumAmount(list))}</span>
           <RefreshButton />
         </span>

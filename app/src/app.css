@@ -9,6 +9,9 @@
 .app-refresh { gap: var(--space-4); color: var(--text-muted); font-size: 13px; font-weight: 400; white-space: nowrap; }
 .app-refresh:hover:not(:disabled) { color: var(--primary); }
 .app-refresh:disabled { cursor: default; opacity: 1; }
+/* Where the top bar already carries a long summary, phones get the refresh icon alone (its aria-label keeps the time). */
+.app-top-end--tight .lg-screen__date { white-space: nowrap; }
+@media (max-width: 479px) { .app-top-end--tight .app-refresh__label { display: none; } }
 .app-spin { animation: app-spin 800ms linear infinite; }
 @keyframes app-spin { to { transform: rotate(360deg); } }
 .app-entry-btn, .app-owe-btn, .app-parsed-btn, .app-bars-btn {

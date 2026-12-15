@@ -32,7 +32,7 @@ export function RefreshButton() {
       title="Reload from the sheet"
     >
       <RefreshCw className={`lg-icon${loading ? ' app-spin' : ''}`} aria-hidden />
-      {loading ? 'Updating…' : ago}
+      <span className="app-refresh__label">{loading ? 'Updating…' : ago}</span>
     </button>
   );
 }
