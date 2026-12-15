@@ -150,6 +150,45 @@ describe('parsePaste', () => {
     expect(e.type).toEqual({ value: 'Written Assignment', state: 'ok' });
   });
 
+  it('reads values without labels in the documented order', () => {
+    const [e] = parsePaste('Research Proposal\n3000 words\n25 Dec\nLeena T.\n4,000', TODAY);
+    expect(e.details).toEqual({ value: 'Research Proposal', state: 'ok' });
+    expect(e.remarks).toEqual({ value: '3000 words', state: 'ok' });
+    expect(e.deadline).toMatchObject({ value: toSerial({ year: 2026, month: 12, day: 25 }), state: 'guessed' });
+    expect(e.client).toEqual({ value: 'Leena T.', state: 'ok' });
+    expect(e.amount).toEqual({ value: 4000, state: 'ok' });
+    expect(isReady(e)).toBe(true);
+  });
+
+  it('reads four unlabeled values as details, deadline, client and amount', () => {
+    const [e] = parsePaste('Leading Change ppt\n8-Dec-26\nJoel Mathew\nRs 3000', TODAY);
+    expect(e.details.value).toBe('Leading Change ppt');
+    expect(e.remarks).toMatchObject({ value: '', state: 'guessed' });
+    expect(e.type).toMatchObject({ value: 'Presentation', state: 'guessed' });
+    expect(e.deadline).toEqual({ value: toSerial({ year: 2026, month: 12, day: 8 }), state: 'ok' });
+    expect(e.client.value).toBe('Joel Mathew');
+    expect(e.amount.value).toBe(3000);
+    expect(isReady(e)).toBe(true);
+  });
+
+  it('reads several unlabeled blocks and mixes them with labeled ones', () => {
+    const entries = parsePaste('A\n1000 words\n1/1/27\nX\n2000\n\nAssignment Details : B\nDeadline : 2 Jan\nClient : Y\nAmount : 1500', TODAY);
+    expect(entries).toHaveLength(2);
+    expect(entries.map((e) => e.details.value)).toEqual(['A', 'B']);
+    expect(entries.every(isReady)).toBe(true);
+  });
+
+  it('flags unlabeled values that do not validate', () => {
+    const [e] = parsePaste('Essay\n2000 words\n25 Dec\nSonia\nlater', TODAY);
+    expect(e.amount).toMatchObject({ state: 'missing', note: 'Couldn\'t read "later"' });
+    expect(isReady(e)).toBe(false);
+  });
+
+  it('ignores unlabeled text with no date or amount where they belong', () => {
+    expect(parsePaste('hi\nhow are you\nsee you\ntomorrow maybe\nbye', TODAY)).toEqual([]);
+    expect(parsePaste('one\ntwo\nthree', TODAY)).toEqual([]);
+  });
+
   it('returns nothing for empty or unrelated text', () => {
     expect(parsePaste('', TODAY)).toEqual([]);
     expect(parsePaste('hello there', TODAY)).toEqual([]);

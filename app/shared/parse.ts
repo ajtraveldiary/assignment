@@ -61,6 +61,32 @@ function readBlock(lines: readonly string[]): Partial<Record<Key, string>> {
   return out;
 }
 
+/** Unlabeled lines, read by position in the same order as the labeled format. */
+const ORDER_WITH_REMARKS: readonly Key[] = ['details', 'remarks', 'deadline', 'client', 'amount'];
+const ORDER_WITHOUT_REMARKS: readonly Key[] = ['details', 'deadline', 'client', 'amount'];
+
+/**
+ * Reads a block with no labels by position: five lines are Details, Remarks, Deadline, Client, Amount;
+ * four lines leave out Remarks. The block counts as an entry only if its deadline or amount reads,
+ * so ordinary chat isn't mistaken for one.
+ */
+function readUnlabeledBlock(lines: readonly string[], today: number): Partial<Record<Key, string>> {
+  const values = lines.map(cleanValue).filter(Boolean);
+  const order = values.length === ORDER_WITH_REMARKS.length ? ORDER_WITH_REMARKS
+    : values.length === ORDER_WITHOUT_REMARKS.length ? ORDER_WITHOUT_REMARKS
+      : null;
+  if (!order) return {};
+  const raw: Partial<Record<Key, string>> = Object.fromEntries(order.map((key, i) => [key, values[i]]));
+  const looksLikeEntry = parseDeadline(raw.deadline ?? '', today) !== null || parseAmount(raw.amount ?? '') !== null;
+  return looksLikeEntry ? raw : {};
+}
+
+function readAnyBlock(block: string, today: number): Partial<Record<Key, string>> {
+  const lines = block.split('\n');
+  const labeled = readBlock(lines);
+  return Object.keys(labeled).length > 0 ? labeled : readUnlabeledBlock(lines, today);
+}
+
 export interface DeadlineGuess {
   readonly serial: number;
   readonly yearAdded: boolean;
@@ -163,12 +189,15 @@ function toEntry(raw: Partial<Record<Key, string>>, today: number): ParsedEntry 
   };
 }
 
-/** Each block of lines separated by a blank line is one entry. Blocks with no known keys are dropped. */
+/**
+ * Each block of lines separated by a blank line is one entry, labeled ("Key : value") or just the values
+ * in the labeled order. Blocks that are neither are dropped.
+ */
 export function parsePaste(text: string, today: number): ParsedEntry[] {
   return text
     .replace(/\r\n?/g, '\n')
     .split(/\n\s*\n/)
-    .map((block) => readBlock(block.split('\n')))
+    .map((block) => readAnyBlock(block, today))
     .filter((raw) => Object.keys(raw).length > 0)
     .map((raw) => toEntry(raw, today));
 }

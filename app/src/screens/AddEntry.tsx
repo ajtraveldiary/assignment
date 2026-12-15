@@ -256,7 +256,7 @@ export function AddEntry() {
         <label className="lg-paste">
           <span className="lg-paste__label">Paste the details</span>
           <textarea className="lg-paste__input" placeholder={PLACEHOLDER} value={text} autoFocus onChange={(e) => onText(e.target.value)} />
-          <p className="lg-paste__help">One field per line, as Key : value. Leave a blank line between entries.</p>
+          <p className="lg-paste__help">One field per line, as Key : value, or just the values in that order. Leave a blank line between entries.</p>
         </label>
 
         {entries.map((e, i) => (
