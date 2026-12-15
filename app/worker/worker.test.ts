@@ -221,9 +221,58 @@ describe('worker routes', () => {
     expect(cookie).toContain('Secure');
   });
 
+  /** A limiter that records the keys it is asked about and allows only those `allow` says yes to. */
+  const limiter = (allow: (key: string) => boolean = () => true) => {
+    const keys: string[] = [];
+    const binding = { limit: async ({ key }: { key: string }) => (keys.push(key), { success: allow(key) }) } as unknown as RateLimit;
+    return { binding, keys };
+  };
+  const IP = { 'cf-connecting-ip': '203.0.113.9' };
+
   it('blocks logins once the rate limiter says no', async () => {
-    const limited = { ...env(), LOGIN_LIMITER: { limit: async () => ({ success: false }) } as unknown as RateLimit };
-    expect((await worker.fetch(post('/api/login', { passcode: 'open-sesame' }), limited)).status).toBe(429);
+    const limited = { ...env(), LOGIN_LIMITER: limiter(() => false).binding };
+    const res = await worker.fetch(post('/api/login', { passcode: 'open-sesame' }), limited);
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('60');
+  });
+
+  it('limits API reads per IP before checking the session or calling Google', async () => {
+    const google = fakeGoogle(() => ({}));
+    vi.stubGlobal('fetch', google.fetcher);
+    const api = limiter(() => false);
+    const res = await worker.fetch(new Request(`${ORIGIN}/api/entries`, { headers: IP }), { ...env(), API_LIMITER: api.binding });
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('60');
+    expect((await res.json() as any).error).toBe('Too many requests. Wait a minute and try again.');
+    expect(api.keys).toEqual(['api:203.0.113.9']);
+    expect(google.calls).toHaveLength(0);
+  });
+
+  it('limits writes separately, even while reads are still allowed', async () => {
+    const google = fakeGoogle(() => ({}));
+    vi.stubGlobal('fetch', google.fetcher);
+    const api = limiter();
+    const write = limiter(() => false);
+    const limited = { ...env(), API_LIMITER: api.binding, WRITE_LIMITER: write.binding };
+    const save = await worker.fetch(post('/api/entries', { entries: [NEW_ENTRY] }, { ...(await signedIn()), ...IP }), limited);
+    const status = await worker.fetch(post('/api/status', { status: 'Recd', rows: [{ row: 2, details: 'A', client: 'Ann' }] }, { ...(await signedIn()), ...IP }), limited);
+    expect(save.status).toBe(429);
+    expect(status.status).toBe(429);
+    expect((await save.json() as any).error).toBe('Too many changes in a minute. Wait a moment and try again.');
+    expect(write.keys).toEqual(['write:203.0.113.9', 'write:203.0.113.9']);
+    expect(api.keys).toEqual(['api:203.0.113.9', 'api:203.0.113.9']);
+    expect(google.calls).toHaveLength(0);
+  });
+
+  it('does not spend the general or write budget on reads, login or logout', async () => {
+    const api = limiter();
+    const write = limiter();
+    const limited = { ...env(), API_LIMITER: api.binding, WRITE_LIMITER: write.binding };
+    await worker.fetch(new Request(`${ORIGIN}/api/session`, { headers: { ...(await signedIn()), ...IP } }), limited);
+    await worker.fetch(post('/api/login', { passcode: 'open-sesame' }, IP), limited);
+    await worker.fetch(post('/api/logout', {}, IP), limited);
+    expect(api.keys).toEqual(['api:203.0.113.9']);
+    expect(write.keys).toEqual([]);
   });
 
   it('refuses writes from another site even with a valid cookie', async () => {

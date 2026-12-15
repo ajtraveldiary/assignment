@@ -15,7 +15,10 @@ export interface Env {
   readonly GOOGLE_SERVICE_ACCOUNT?: string;
   readonly APP_PASSCODE?: string;
   readonly SESSION_SECRET?: string;
+  // Rate limiters from wrangler.jsonc. Tests and some local setups run without them, and then nothing is limited.
   readonly LOGIN_LIMITER?: RateLimit;
+  readonly API_LIMITER?: RateLimit;
+  readonly WRITE_LIMITER?: RateLimit;
 }
 
 interface ApiResponse<T> {
@@ -29,6 +32,8 @@ const MAX_ROWS_PER_STATUS = 50;
 // Serials for 1 Jan 2020 and 31 Dec 2040: a deadline outside this is a typo.
 const MIN_DEADLINE = 43831;
 const MAX_DEADLINE = 51501;
+// Every limiter in wrangler.jsonc counts over 60 seconds, so that is the longest anyone waits.
+const RETRY_AFTER_SECONDS = 60;
 
 const loginSchema = z.object({ passcode: z.string().min(1).max(200) });
 const text = (max: number) => z.string().trim().max(max);
@@ -52,9 +57,18 @@ const statusSchema = z.object({
 });
 
 class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly headers: HeadersInit = {}) {
     super(message);
   }
+}
+
+const clientIp = (request: Request): string => request.headers.get('cf-connecting-ip') ?? 'unknown';
+
+/** Counts one request against `limiter` under `key`; throws a 429 once the limit for the period is used up. */
+async function enforceLimit(limiter: RateLimit | undefined, key: string, message: string): Promise<void> {
+  if (!limiter) return;
+  const { success } = await limiter.limit({ key });
+  if (!success) throw new HttpError(429, message, { 'retry-after': String(RETRY_AFTER_SECONDS) });
 }
 
 function json<T>(status: number, data: T | null, error: string | null = null, headers: HeadersInit = {}): Response {
@@ -97,11 +111,7 @@ const sheetUrl = (env: Env, sheetId: number, row?: number): string =>
 
 async function login(request: Request, env: Env): Promise<Response> {
   const secure = new URL(request.url).protocol === 'https:';
-  if (env.LOGIN_LIMITER) {
-    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-    const { success } = await env.LOGIN_LIMITER.limit({ key: `login:${ip}` });
-    if (!success) throw new HttpError(429, 'Too many tries. Wait a minute and try again.');
-  }
+  await enforceLimit(env.LOGIN_LIMITER, `login:${clientIp(request)}`, 'Too many tries. Wait a minute and try again.');
   const { passcode } = await readBody(request, loginSchema);
   if (!env.APP_PASSCODE) throw new ConfigError('APP_PASSCODE is not set');
   if (!(await safeEqual(passcode, env.APP_PASSCODE))) throw new HttpError(401, 'That passcode is wrong.');
@@ -116,6 +126,13 @@ async function handleApi(request: Request, env: Env, path: string): Promise<Resp
   if (path === '/api/login' && method === 'POST') return login(request, env);
   if (path === '/api/logout' && method === 'POST') {
     return json(200, { ok: true }, null, { 'set-cookie': clearedCookie(new URL(request.url).protocol === 'https:') });
+  }
+
+  // Counted before the session check, so requests without a valid cookie are capped too.
+  const ip = clientIp(request);
+  await enforceLimit(env.API_LIMITER, `api:${ip}`, 'Too many requests. Wait a minute and try again.');
+  if (method === 'POST') {
+    await enforceLimit(env.WRITE_LIMITER, `write:${ip}`, 'Too many changes in a minute. Wait a moment and try again.');
   }
 
   const signedIn = await verifySession(readCookie(request, SESSION_COOKIE), sessionSecret(env));
@@ -146,7 +163,7 @@ async function handleApi(request: Request, env: Env, path: string): Promise<Resp
 }
 
 function toErrorResponse(error: unknown): Response {
-  if (error instanceof HttpError) return json(error.status, null, error.message);
+  if (error instanceof HttpError) return json(error.status, null, error.message, error.headers);
   if (error instanceof ConflictError) return json(409, null, error.message);
   if (error instanceof UpstreamError) {
     console.error('Google API error', error.status, error.message);
