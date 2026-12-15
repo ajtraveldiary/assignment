@@ -3,6 +3,7 @@ import { CalendarClock, List, Plus, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ClientSheet } from './components/ClientSheet';
 import { EntrySheet } from './components/EntrySheet';
+import { InstallPrompt } from './components/InstallPrompt';
 import { owedByClient, type ClientOwed, type ViewEntry } from './lib/derive';
 import { api } from './lib/api';
 import { hrefFor, navigate, useRoute, type Screen } from './lib/router';
@@ -97,11 +98,19 @@ export function App() {
   }, []);
   const signOut = useCallback(() => setAuth('out'), []);
 
-  if (auth === 'checking') return null;
-  if (auth === 'out') return <Login onSignedIn={() => setAuth('in')} />;
+  let screen = null;
+  if (auth === 'out') screen = <Login onSignedIn={() => setAuth('in')} />;
+  else if (auth === 'in') {
+    screen = (
+      <StoreProvider onSignedOut={signOut}>
+        <Tabs />
+      </StoreProvider>
+    );
+  }
   return (
-    <StoreProvider onSignedOut={signOut}>
-      <Tabs />
-    </StoreProvider>
+    <>
+      {screen}
+      <InstallPrompt />
+    </>
   );
 }

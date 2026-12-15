@@ -57,6 +57,12 @@
 .app-login__card { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: var(--space-24); }
 .app-login__name { margin: 0; font-weight: 600; }
 body.app-no-scroll { overflow: hidden; }
+.app-install { display: grid; grid-template-columns: 48px 1fr; gap: var(--space-16); align-items: start; }
+.app-install__icon { border-radius: 11px; box-shadow: var(--shadow-float); }
+.app-install__note { margin: 0; align-self: center; color: var(--text-muted); }
+.app-install__steps { margin: 0; padding-left: var(--space-16); display: grid; gap: var(--space-12); line-height: 24px; }
+.app-install__steps li::marker { color: var(--text-muted); font-weight: 500; }
+.app-install__key { display: inline-flex; align-items: center; gap: var(--space-4); font-weight: 600; vertical-align: bottom; }
 @keyframes app-slide { from { transform: translateY(100%); } }
 @keyframes app-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .app-sheet, .app-toast, .app-spin { animation: none; } }
