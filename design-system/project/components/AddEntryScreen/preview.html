@@ -1,0 +1,51 @@
+<!-- @dsCard group="Screens" height=720 width=390 page subtitle="Paste, check, save" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Add entry screen</title></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+</svg>
+<div class="lg-screen" style="height:720px">
+  <header class="lg-appbar">
+    <button class="lg-iconbtn" aria-label="Back"><svg class="lg-icon"><use href="#i-back"/></svg></button>
+    <h1 class="lg-appbar__title">Add entry</h1>
+    <button class="lg-btn lg-btn--ghost lg-btn--sm"><svg class="lg-icon lg-icon--sm"><use href="#i-clip"/></svg>Paste</button>
+  </header>
+  <main class="lg-screen__main">
+    <label class="lg-paste">
+      <span class="lg-paste__label">Paste the details</span>
+      <textarea class="lg-paste__input">Assignment Details : Research Proposal
+Remarks : 3000 words
+Deadline : 25 Dec
+Client : Leena T.
+Amount : 4,000</textarea>
+    </label>
+
+    <div class="lg-parsed-card">
+      <div class="lg-parsed__head">Ready to save<span class="lg-badge lg-badge--due"><svg class="lg-icon lg-icon--sm"><use href="#i-clock"/></svg>1 guess</span></div>
+      <ul class="lg-parsed">
+        <li class="is-ok"><span class="lg-parsed__key">Assignment</span><span class="lg-parsed__val">Research Proposal</span><svg class="lg-icon lg-parsed__state"><use href="#i-check"/></svg></li>
+        <li class="is-guessed"><span class="lg-parsed__key">Type</span><span class="lg-parsed__val">Written Assignment<span class="lg-parsed__note">Guessed from "3000 words"</span></span><svg class="lg-icon lg-parsed__state"><use href="#i-clock"/></svg></li>
+        <li class="is-ok"><span class="lg-parsed__key">Remarks</span><span class="lg-parsed__val">3000 words</span><svg class="lg-icon lg-parsed__state"><use href="#i-check"/></svg></li>
+        <li class="is-ok"><span class="lg-parsed__key">Deadline</span><span class="lg-parsed__val">25 Dec 2026<span class="lg-parsed__note">In 10 days</span></span><svg class="lg-icon lg-parsed__state"><use href="#i-check"/></svg></li>
+        <li class="is-ok"><span class="lg-parsed__key">Client</span><span class="lg-parsed__val">Leena T.</span><svg class="lg-icon lg-parsed__state"><use href="#i-check"/></svg></li>
+        <li class="is-ok"><span class="lg-parsed__key">Amount</span><span class="lg-parsed__val lg-num">₹4,000</span><svg class="lg-icon lg-parsed__state"><use href="#i-check"/></svg></li>
+      </ul>
+    </div>
+
+    <div class="lg-grid-2">
+      <label class="lg-field"><span class="lg-field__label">Done by</span><select class="lg-field__input"><option>Subin</option><option>Anu</option><option>Kattu</option><option>Luke</option></select></label>
+      <label class="lg-field"><span class="lg-field__label">Status</span><select class="lg-field__input"><option>Yet to Submit</option><option>Done, Payment pending</option><option>Recd</option></select></label>
+    </div>
+  </main>
+  <footer class="lg-screen__footer">
+    <button class="lg-btn lg-btn--primary lg-btn--block">Save to sheet</button>
+  </footer>
+</div>
+</body>
+</html>

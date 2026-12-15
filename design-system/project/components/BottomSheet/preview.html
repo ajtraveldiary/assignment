@@ -1,0 +1,22 @@
+<!-- @dsCard group="Navigation" height=420 subtitle="Change an entry's status" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>BottomSheet</title></head>
+<body>
+<div style="position:relative;height:420px;max-width:390px;overflow:hidden;background:var(--bg)">
+  <div class="lg-scrim"></div>
+  <section class="lg-sheet" role="dialog" aria-modal="true" aria-labelledby="t" style="position:absolute;left:0;right:0;bottom:0">
+    <div class="lg-sheet__handle"></div>
+    <h2 class="lg-sheet__title" id="t">Research Proposal</h2>
+    <p class="lg-sheet__sub">Leena T. · ₹4,000 · due 25 Dec</p>
+    <label class="lg-field"><span class="lg-field__label">Status</span>
+      <select class="lg-field__input"><option>Yet to Submit</option><option selected>Done, Payment pending</option><option>Recd</option></select>
+    </label>
+    <div class="lg-sheet__actions">
+      <button class="lg-btn lg-btn--primary lg-btn--block">Save to sheet</button>
+      <button class="lg-btn lg-btn--ghost lg-btn--block">Cancel</button>
+    </div>
+  </section>
+</div>
+</body>
+</html>

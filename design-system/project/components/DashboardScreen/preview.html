@@ -1,0 +1,53 @@
+<!-- @dsCard group="Screens" height=760 width=390 page subtitle="Today tab, 390px phone" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Dashboard screen</title></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+</svg>
+<div class="lg-screen" style="height:760px">
+  <main class="lg-screen__body">
+    <div class="lg-screen__top"><h1 class="lg-screen__title">Today</h1><span class="lg-screen__date">Tue, 15 Dec</span></div>
+
+    <section class="lg-hero" aria-label="Money owed">
+      <div class="lg-hero__label">Owed to you</div>
+      <div class="lg-hero__value">₹48,000</div>
+      <div class="lg-hero__meta"><strong>16 entries</strong> delivered and not yet paid · ₹21,500 received this month</div>
+    </section>
+
+    <div class="lg-stats">
+      <a class="lg-stat lg-stat--overdue" href="#"><span class="lg-stat__label"><svg class="lg-icon lg-icon--sm"><use href="#i-alert"/></svg>Overdue</span><span class="lg-stat__value">12</span><span class="lg-stat__sub">₹36,000 of work</span></a>
+      <a class="lg-stat lg-stat--due" href="#"><span class="lg-stat__label"><svg class="lg-icon lg-icon--sm"><use href="#i-clock"/></svg>Due this week</span><span class="lg-stat__value">5</span><span class="lg-stat__sub">Next: today</span></a>
+    </div>
+
+    <header class="lg-section lg-section--overdue"><h2 class="lg-section__title"><svg class="lg-icon" aria-hidden="true"><use href="#i-alert"/></svg>Overdue</h2><span class="lg-section__count">12</span><a class="lg-section__link" href="#">See all</a></header>
+    <ul class="lg-list">
+      <li><a class="lg-entry" href="#"><span class="lg-entry__title">Case Study Analysis</span><span class="lg-entry__amount">₹3,000</span><span class="lg-entry__meta">Leena T. · Written · 1800 words</span><span class="lg-entry__when lg-entry__when--overdue"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>14 days late</span></a></li>
+      <li><a class="lg-entry" href="#"><span class="lg-entry__title">Leading Change in Health and Social Care</span><span class="lg-entry__amount">₹3,000</span><span class="lg-entry__meta">Rekha M. · Written · 2500 words</span><span class="lg-entry__when lg-entry__when--overdue"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>7 days late</span></a></li>
+      <li><a class="lg-entry" href="#"><span class="lg-entry__title">Ethics Essay</span><span class="lg-entry__amount">₹2,000</span><span class="lg-entry__meta">Gopika S. · Written · 1200 words</span><span class="lg-entry__when lg-entry__when--overdue"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>5 days late</span></a></li>
+    </ul>
+
+    <header class="lg-section"><h2 class="lg-section__title">Due this week</h2><span class="lg-section__count">5</span><span class="lg-section__total">₹13,000</span></header>
+    <ul class="lg-list">
+      <li><a class="lg-entry" href="#"><span class="lg-entry__title">Preliminary Research Proposal</span><span class="lg-entry__amount">₹1,000</span><span class="lg-entry__meta">Fathima K. · Written · 1000 words</span><span class="lg-entry__when lg-entry__when--due"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>Today</span></a></li>
+      <li><a class="lg-entry" href="#"><span class="lg-entry__title">Poster Presentation</span><span class="lg-entry__amount">₹2,000</span><span class="lg-entry__meta">Teresa J. · Slides · 1 slide</span><span class="lg-entry__when">Thu, 17 Dec</span></a></li>
+      <li><a class="lg-entry" href="#"><span class="lg-entry__title">Research Proposal</span><span class="lg-entry__amount">₹4,000</span><span class="lg-entry__meta">Leena T. · Written · 3000 words</span><span class="lg-entry__when">Sun, 20 Dec</span></a></li>
+    </ul>
+  </main>
+  <button class="lg-fab" style="position:absolute;right:var(--space-16);bottom:calc(var(--nav-h) + var(--space-16))"><svg class="lg-icon"><use href="#i-plus"/></svg>Add entry</button>
+  <nav class="lg-nav" aria-label="Main" style="position:absolute;left:0;right:0;bottom:0">
+    <a class="lg-nav__item" href="#" aria-current="page"><span class="lg-nav__pill"><svg class="lg-icon"><use href="#i-cal"/></svg></span>Today</a>
+    <a class="lg-nav__item" href="#"><span class="lg-nav__pill"><svg class="lg-icon"><use href="#i-wallet"/></svg></span>Money</a>
+    <a class="lg-nav__item" href="#"><span class="lg-nav__pill"><svg class="lg-icon"><use href="#i-list"/></svg></span>Entries</a>
+  </nav>
+</div>
+</body>
+</html>

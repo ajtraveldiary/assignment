@@ -1,0 +1,79 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ledger</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .card { fill: var(--surface); stroke: var(--border); }
+  .head { fill: var(--bg); }
+  .rule { stroke: var(--border); stroke-width: 1; }
+  .ink { fill: var(--text); }
+  .mute { fill: var(--text-muted); }
+  .faint { fill: var(--border); }
+  .act { fill: var(--primary); }
+  .hi { fill: var(--accent); }
+  .s-err { fill: var(--error-bg); } .d-err { fill: var(--error); }
+  .s-warn { fill: var(--warning-bg); } .d-warn { fill: var(--warning); }
+  .s-info { fill: var(--info-bg); } .d-info { fill: var(--info); }
+  .s-ok { fill: var(--success-bg); } .d-ok { fill: var(--success); }
+  .words { position: absolute; left: var(--space-24); bottom: var(--space-24); max-width: 432px; }
+  .name { margin: 0; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--text); }
+  .tagline { margin: var(--space-12) 0 0 var(--space-4); font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 480 288" width="480" height="288">
+      <!--
+        motif       the product itself, abstracted: a compact ledger table, the screen the owner scans most
+        structure   greys only: surface card, bg header, border hairlines at the 36px row pitch (row-h), bleeding off right and bottom
+        content     text-coloured bars for titles and amounts, muted bars for clients; the colour comes from content:
+                    one status chip per row in its -bg with a dot in its status colour (overdue, due, payment pending, received, received, due)
+        action      one primary block in the header (Add entry): the only blue that is not content
+        highlight   one 2px accent edge on the row being looked at; no second bright colour
+        scales      x on a 4px grid; gutters 16; chip 40x16 at radius 6; bars 8 tall for text, 6 for muted
+      -->
+      <defs><clipPath id="c"><rect x="24" y="32" width="480" height="288" rx="6"/></clipPath></defs>
+      <rect class="card" x="24.5" y="32.5" width="480" height="288" rx="6"/>
+      <g clip-path="url(#c)">
+        <rect class="head" x="24" y="32" width="480" height="36"/>
+        <rect class="mute" x="40" y="47" width="12" height="6" rx="2"/>
+        <rect class="mute" x="72" y="47" width="64" height="6" rx="2"/>
+        <rect class="mute" x="232" y="47" width="36" height="6" rx="2"/>
+        <rect class="mute" x="312" y="47" width="32" height="6" rx="2"/>
+        <rect class="act" x="392" y="40" width="72" height="20" rx="6"/>
+
+        <rect class="head" x="24" y="104" width="480" height="36"/>
+        <rect class="hi" x="24" y="104" width="2" height="36"/>
+
+        <line class="rule" x1="24" y1="68.5" x2="504" y2="68.5"/>
+        <line class="rule" x1="24" y1="104.5" x2="504" y2="104.5"/>
+        <line class="rule" x1="24" y1="140.5" x2="504" y2="140.5"/>
+        <line class="rule" x1="24" y1="176.5" x2="504" y2="176.5"/>
+        <line class="rule" x1="24" y1="212.5" x2="504" y2="212.5"/>
+        <line class="rule" x1="24" y1="248.5" x2="504" y2="248.5"/>
+        <line class="rule" x1="24" y1="284.5" x2="504" y2="284.5"/>
+
+        <rect class="faint" x="40" y="83" width="16" height="6" rx="2"/><rect class="ink" x="72" y="82" width="124" height="8" rx="2"/><rect class="mute" x="232" y="83" width="48" height="6" rx="2"/><rect class="s-err" x="312" y="78" width="40" height="16" rx="6"/><circle class="d-err" cx="321" cy="86" r="3"/><rect class="ink" x="432" y="82" width="32" height="8" rx="2"/>
+        <rect class="faint" x="40" y="119" width="16" height="6" rx="2"/><rect class="ink" x="72" y="118" width="140" height="8" rx="2"/><rect class="mute" x="232" y="119" width="56" height="6" rx="2"/><rect class="s-warn" x="312" y="114" width="40" height="16" rx="6"/><circle class="d-warn" cx="321" cy="122" r="3"/><rect class="ink" x="436" y="118" width="28" height="8" rx="2"/>
+        <rect class="faint" x="40" y="155" width="16" height="6" rx="2"/><rect class="ink" x="72" y="154" width="96" height="8" rx="2"/><rect class="mute" x="232" y="155" width="44" height="6" rx="2"/><rect class="s-info" x="312" y="150" width="40" height="16" rx="6"/><circle class="d-info" cx="321" cy="158" r="3"/><rect class="ink" x="432" y="154" width="32" height="8" rx="2"/>
+        <rect class="faint" x="40" y="191" width="16" height="6" rx="2"/><rect class="ink" x="72" y="190" width="116" height="8" rx="2"/><rect class="mute" x="232" y="191" width="52" height="6" rx="2"/><rect class="s-ok" x="312" y="186" width="40" height="16" rx="6"/><circle class="d-ok" cx="321" cy="194" r="3"/><rect class="ink" x="424" y="190" width="40" height="8" rx="2"/>
+        <rect class="faint" x="40" y="227" width="16" height="6" rx="2"/><rect class="ink" x="72" y="226" width="84" height="8" rx="2"/><rect class="mute" x="232" y="227" width="40" height="6" rx="2"/><rect class="s-ok" x="312" y="222" width="40" height="16" rx="6"/><circle class="d-ok" cx="321" cy="230" r="3"/><rect class="ink" x="436" y="226" width="28" height="8" rx="2"/>
+        <rect class="faint" x="40" y="263" width="16" height="6" rx="2"/><rect class="ink" x="72" y="262" width="132" height="8" rx="2"/><rect class="mute" x="232" y="263" width="48" height="6" rx="2"/><rect class="s-warn" x="312" y="258" width="40" height="16" rx="6"/><circle class="d-warn" cx="321" cy="266" r="3"/><rect class="ink" x="432" y="262" width="32" height="8" rx="2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="words">
+    <h1 class="name">Ledger</h1>
+    <p class="tagline">Every assignment, deadline and rupee owed, on one screen.</p>
+  </div>
+</div>
+</body>
+</html>

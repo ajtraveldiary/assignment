@@ -1,0 +1,23 @@
+<!-- @dsCard group="Add entry" height=260 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Field</title></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+<div class="lg-demo lg-demo--stack lg-demo--phone">
+  <label class="lg-field"><span class="lg-field__label">Done by</span>
+    <select class="lg-field__input"><option>Subin</option><option>Anu</option><option>Kattu</option><option>Luke</option></select>
+  </label>
+  <label class="lg-field"><span class="lg-field__label">Amount (₹)</span>
+    <input class="lg-field__input lg-num" inputmode="numeric" value="4000">
+  </label>
+  <label class="lg-field is-invalid"><span class="lg-field__label">Deadline</span>
+    <input class="lg-field__input" value="31 Feb">
+    <span class="lg-field__help"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>That date doesn't exist. Pick one from the calendar.</span>
+  </label>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!-- @dsCard group="Lists" height=420 subtitle="Grouped under a section header" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>EntryRow</title></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+<div class="lg-demo lg-demo--stack lg-demo--phone" style="padding-top:0">
+  <header class="lg-section lg-section--overdue"><h2 class="lg-section__title"><svg class="lg-icon" aria-hidden="true"><use href="#i-alert"/></svg>Overdue</h2><span class="lg-section__count">2</span><span class="lg-section__total">₹6,000</span></header>
+  <ul class="lg-list">
+    <li><a class="lg-entry" href="#">
+      <span class="lg-entry__title">Case Study Analysis</span><span class="lg-entry__amount">₹3,000</span>
+      <span class="lg-entry__meta">Leena T. · Written · 1800 words</span><span class="lg-entry__when lg-entry__when--overdue"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>14 days late</span>
+      <span class="lg-entry__actions"><button class="lg-btn lg-btn--sm">Mark submitted</button></span>
+    </a></li>
+    <li><a class="lg-entry" href="#">
+      <span class="lg-entry__title">Leading Change in Health and Social Care</span><span class="lg-entry__amount">₹3,000</span>
+      <span class="lg-entry__meta">Rekha M. · Written · 2500 words</span><span class="lg-entry__when lg-entry__when--overdue"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>7 days late</span>
+    </a></li>
+  </ul>
+  <header class="lg-section"><h2 class="lg-section__title">Due today</h2><span class="lg-section__count">1</span><span class="lg-section__total">₹1,000</span></header>
+  <ul class="lg-list">
+    <li><a class="lg-entry" href="#">
+      <span class="lg-entry__title">Preliminary Research Proposal</span><span class="lg-entry__amount">₹1,000</span>
+      <span class="lg-entry__meta">Fathima K. · Written · 1000 words</span><span class="lg-entry__when lg-entry__when--due"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>Today</span>
+    </a></li>
+  </ul>
+</div>
+</body>
+</html>

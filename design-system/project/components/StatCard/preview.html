@@ -1,0 +1,21 @@
+<!-- @dsCard group="Dashboard" height=200 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StatCard</title></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+<div class="lg-demo lg-demo--stack lg-demo--phone">
+  <div class="lg-stats">
+    <a class="lg-stat lg-stat--overdue" href="#"><span class="lg-stat__label"><svg class="lg-icon lg-icon--sm"><use href="#i-alert"/></svg>Overdue</span><span class="lg-stat__value">12</span><span class="lg-stat__sub">₹36,000 of work</span></a>
+    <a class="lg-stat lg-stat--due" href="#"><span class="lg-stat__label"><svg class="lg-icon lg-icon--sm"><use href="#i-clock"/></svg>Due this week</span><span class="lg-stat__value">5</span><span class="lg-stat__sub">Next: today</span></a>
+    <a class="lg-stat lg-stat--owed" href="#"><span class="lg-stat__label"><svg class="lg-icon lg-icon--sm"><use href="#i-rupee"/></svg>Payment pending</span><span class="lg-stat__value">₹48,000</span><span class="lg-stat__sub">16 entries</span></a>
+    <a class="lg-stat lg-stat--paid" href="#"><span class="lg-stat__label"><svg class="lg-icon lg-icon--sm"><use href="#i-check"/></svg>Received Dec</span><span class="lg-stat__value">₹21,500</span><span class="lg-stat__sub">9 entries</span></a>
+  </div>
+</div>
+</body>
+</html>

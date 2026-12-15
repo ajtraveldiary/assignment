@@ -1,0 +1,25 @@
+<!-- @dsCard group="Add entry" height=520 subtitle="Read, guessed, missing" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ParsePreview</title></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+<div class="lg-demo lg-demo--stack lg-demo--phone">
+  <div class="lg-parsed-card">
+    <div class="lg-parsed__head">Entry 1 of 2<span class="lg-badge lg-badge--due"><svg class="lg-icon lg-icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>1 guess</span></div>
+    <ul class="lg-parsed">
+      <li class="is-ok"><span class="lg-parsed__key">Assignment</span><span class="lg-parsed__val">Research Proposal</span><svg class="lg-icon lg-parsed__state" aria-label="Read"><use href="#i-check"/></svg></li>
+      <li class="is-guessed"><span class="lg-parsed__key">Type</span><span class="lg-parsed__val">Written Assignment<span class="lg-parsed__note">Guessed from "3000 words"</span></span><svg class="lg-icon lg-parsed__state" aria-label="Guessed"><use href="#i-clock"/></svg></li>
+      <li class="is-ok"><span class="lg-parsed__key">Remarks</span><span class="lg-parsed__val">3000 words</span><svg class="lg-icon lg-parsed__state" aria-label="Read"><use href="#i-check"/></svg></li>
+      <li class="is-ok"><span class="lg-parsed__key">Deadline</span><span class="lg-parsed__val">25 Dec 2026<span class="lg-parsed__note">In 10 days</span></span><svg class="lg-icon lg-parsed__state" aria-label="Read"><use href="#i-check"/></svg></li>
+      <li class="is-ok"><span class="lg-parsed__key">Client</span><span class="lg-parsed__val">Leena T.</span><svg class="lg-icon lg-parsed__state" aria-label="Read"><use href="#i-check"/></svg></li>
+      <li class="is-missing"><span class="lg-parsed__key">Amount</span><span class="lg-parsed__val">Missing<span class="lg-parsed__note">Add a line like "Amount : 4000"</span></span><svg class="lg-icon lg-parsed__state" aria-label="Missing"><use href="#i-alert"/></svg></li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

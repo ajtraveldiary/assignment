@@ -1,0 +1,19 @@
+<!-- @dsCard group="Status" height=72 subtitle="Word and icon, never colour alone" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StatusBadge</title></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+<div class="lg-demo">
+  <span class="lg-badge lg-badge--overdue"><svg class="lg-icon lg-icon--sm"><use href="#i-alert"/></svg>Overdue</span>
+  <span class="lg-badge lg-badge--due"><svg class="lg-icon lg-icon--sm"><use href="#i-clock"/></svg>Due</span>
+  <span class="lg-badge lg-badge--owed"><svg class="lg-icon lg-icon--sm"><use href="#i-rupee"/></svg>Payment pending</span>
+  <span class="lg-badge lg-badge--paid"><svg class="lg-icon lg-icon--sm"><use href="#i-check"/></svg>Received</span>
+</div>
+</body>
+</html>
