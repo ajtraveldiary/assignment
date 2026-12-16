@@ -112,7 +112,7 @@ export function searchEntries<T extends ViewEntry>(list: readonly T[], query: st
   return q ? list.filter((e) => matchesQuery(e, q)) : list;
 }
 
-/** Due work sorts by deadline (late first); everything else newest row first. */
+/** Every filter keeps the Google Sheet's own order: first row first. */
 export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter): ViewEntry[] {
   const q = filter.q.trim().toLowerCase();
   const by = new Set(filter.by.map((b) => b.toLowerCase()));
@@ -122,5 +122,5 @@ export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter
     if (filter.month && (e.deadline === null || monthKey(e.deadline) !== filter.month)) return false;
     return matchesQuery(e, q);
   });
-  return filter.status === 'due' ? result.sort(byDeadline) : result.sort((a, b) => b.row - a.row);
+  return result.sort((a, b) => a.row - b.row);
 }

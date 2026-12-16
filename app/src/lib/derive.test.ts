@@ -136,21 +136,23 @@ describe('filterEntries', () => {
     TODAY,
   );
 
-  it('includes both due and overdue under the due filter and sorts by deadline ascending', () => {
+  it('includes both due and overdue under the due filter', () => {
     const due = filterEntries(sample, { status: 'due', by: [], q: '' });
     expect(due.map((e) => e.row)).toEqual([2, 3, 4]);
   });
 
-  it('sorts all, owed, and paid filters newest row first', () => {
-    expect(filterEntries(sample, { status: 'all', by: [], q: '' }).map((e) => e.row)).toEqual([7, 6, 5, 4, 3, 2]);
+  it('keeps the sheet order (row ascending) for every filter, whatever order the rows arrive in', () => {
+    const shuffled = [sample[4], sample[0], sample[5], sample[2], sample[1], sample[3]];
+    expect(filterEntries(shuffled, { status: 'all', by: [], q: '' }).map((e) => e.row)).toEqual([2, 3, 4, 5, 6, 7]);
+    expect(filterEntries(shuffled, { status: 'due', by: [], q: '' }).map((e) => e.row)).toEqual([2, 3, 4]);
     expect(filterEntries(sample, { status: 'owed', by: [], q: '' }).map((e) => e.row)).toEqual([5]);
     expect(filterEntries(sample, { status: 'paid', by: [], q: '' }).map((e) => e.row)).toEqual([6]);
   });
 
   it('filters by doneBy (case-insensitive), month key, and search query across details/client/remarks/no', () => {
-    expect(filterEntries(sample, { status: 'all', by: ['subin', 'ANU'], q: '' }).map((e) => e.row)).toEqual([6, 4, 3, 2]);
-    expect(filterEntries(sample, { status: 'all', by: [], q: '', month: 'Dec 26' }).map((e) => e.row)).toEqual([7, 6, 3, 2]);
-    expect(filterEntries(sample, { status: 'all', by: [], q: '  meera  ' }).map((e) => e.row)).toEqual([6, 4, 2]);
+    expect(filterEntries(sample, { status: 'all', by: ['subin', 'ANU'], q: '' }).map((e) => e.row)).toEqual([2, 3, 4, 6]);
+    expect(filterEntries(sample, { status: 'all', by: [], q: '', month: 'Dec 26' }).map((e) => e.row)).toEqual([2, 3, 6, 7]);
+    expect(filterEntries(sample, { status: 'all', by: [], q: '  meera  ' }).map((e) => e.row)).toEqual([2, 4, 6]);
     expect(filterEntries(sample, { status: 'all', by: [], q: '12 SLIDES' }).map((e) => e.row)).toEqual([3]);
     expect(filterEntries(sample, { status: 'all', by: [], q: '104' }).map((e) => e.row)).toEqual([5]);
   });
