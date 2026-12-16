@@ -83,6 +83,7 @@ describe('entries', () => {
   it('shortens the type for row captions', () => {
     expect(shortType('Written Assignment')).toBe('Written');
     expect(shortType('Presentation')).toBe('Slides');
+    expect(shortType('Dissertation')).toBe('Dissertation');
   });
 });
 
@@ -150,6 +151,36 @@ describe('parsePaste', () => {
     expect(e.type).toEqual({ value: 'Written Assignment', state: 'ok' });
   });
 
+  it('guesses a dissertation from the details or remarks', () => {
+    const [a] = parsePaste('Assignment Details : MSc Dissertation - Chapter 2\nDeadline : 1 Jan\nClient : Sonia\nAmount : 9000', TODAY);
+    expect(a.type).toMatchObject({ value: 'Dissertation', state: 'guessed', note: 'Guessed from "Dissertation"' });
+    const [b] = parsePaste('Assignment Details : Final project\nRemarks : thesis, 12000 words\nDeadline : 1 Jan\nClient : Sonia\nAmount : 9000', TODAY);
+    expect(b.type).toMatchObject({ value: 'Dissertation', state: 'guessed', note: 'Guessed from "thesis"' });
+  });
+
+  it('reads an explicit dissertation type', () => {
+    const [e] = parsePaste('Assignment Details : Final project\nType : Dissertation\nDeadline : 1 Jan\nClient : Sonia\nAmount : 9000', TODAY);
+    expect(e.type).toEqual({ value: 'Dissertation', state: 'ok' });
+  });
+
+  it('shows an entry from the first typed characters', () => {
+    const [a] = parsePaste('Resea', TODAY);
+    expect(a.details).toEqual({ value: 'Resea', state: 'ok' });
+    expect(a.deadline.state).toBe('missing');
+    const [b] = parsePaste('Research Proposal\n3000 words\n25 De', TODAY);
+    expect(b.remarks.value).toBe('3000 words');
+    expect(b.deadline).toMatchObject({ state: 'missing', note: 'Couldn\'t read "25 De"' });
+    const [c] = parsePaste('Research Proposal\n25 Dec\nLeena', TODAY);
+    expect(c.deadline.state).toBe('guessed');
+    expect(c.client.value).toBe('Leena');
+  });
+
+  it('still drops chatter blocks once another block reads', () => {
+    const entries = parsePaste('Hi, details below\n\nAssignment Details : A\nDeadline : 1 Jan\nClient : X\nAmount : 2000', TODAY);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].details.value).toBe('A');
+  });
+
   it('reads values without labels in the documented order', () => {
     const [e] = parsePaste('Research Proposal\n3000 words\n25 Dec\nLeena T.\n4,000', TODAY);
     expect(e.details).toEqual({ value: 'Research Proposal', state: 'ok' });
@@ -184,13 +215,15 @@ describe('parsePaste', () => {
     expect(isReady(e)).toBe(false);
   });
 
-  it('ignores unlabeled text with no date or amount where they belong', () => {
-    expect(parsePaste('hi\nhow are you\nsee you\ntomorrow maybe\nbye', TODAY)).toEqual([]);
-    expect(parsePaste('one\ntwo\nthree', TODAY)).toEqual([]);
+  it('shows unlabeled text with no date or amount as an entry that is not ready', () => {
+    const [e] = parsePaste('hi\nhow are you\nsee you\ntomorrow maybe\nbye', TODAY);
+    expect(e.details.value).toBe('hi');
+    expect(isReady(e)).toBe(false);
+    expect(isReady(parsePaste('one\ntwo\nthree', TODAY)[0])).toBe(false);
   });
 
-  it('returns nothing for empty or unrelated text', () => {
+  it('returns nothing for empty text', () => {
     expect(parsePaste('', TODAY)).toEqual([]);
-    expect(parsePaste('hello there', TODAY)).toEqual([]);
+    expect(parsePaste('  \n\n ', TODAY)).toEqual([]);
   });
 });

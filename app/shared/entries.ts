@@ -4,7 +4,7 @@ import { parseSheetDate } from './dates';
 export const SHEET_STATUSES = ['Yet to Submit', 'Done, Payment pending', 'Recd'] as const;
 export type SheetStatus = (typeof SHEET_STATUSES)[number];
 
-export const ENTRY_TYPES = ['Written Assignment', 'Presentation'] as const;
+export const ENTRY_TYPES = ['Written Assignment', 'Presentation', 'Dissertation'] as const;
 export type EntryType = (typeof ENTRY_TYPES)[number];
 
 export const DEFAULT_DONE_BY = ['Subin', 'Anu', 'Kattu', 'Luke'] as const;

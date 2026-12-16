@@ -7,7 +7,7 @@ A labelled input or select for editing one value: fixing a parsed field, or chan
 **The consumer provides:**
 - the label
 - the value
-- the options, for a select. Done by: Subin, Anu, Kattu, Luke. Status: Yet to Submit, Done, Payment pending, Recd. Type: Written Assignment, Presentation.
+- the options, for a select. Done by: Subin, Anu, Kattu, Luke. Status: Yet to Submit, Done, Payment pending, Recd. Type: Written Assignment, Presentation, Dissertation.
 - the right input type: `inputmode="numeric"` for Amount, `type="date"` for Deadline
 
 **Do:**

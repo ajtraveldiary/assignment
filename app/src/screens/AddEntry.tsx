@@ -69,7 +69,7 @@ interface FieldEditorProps {
 function FieldEditor({ fieldKey, label, entry, onDone }: FieldEditorProps) {
   const current = entry[fieldKey].value;
   const [raw, setRaw] = useState(() =>
-    current === null ? (fieldKey === 'type' ? ENTRY_TYPES[0] : '') : fieldKey === 'deadline' ? toIsoDate(current as number) : String(current),
+    current === null ? '' : fieldKey === 'deadline' ? toIsoDate(current as number) : String(current),
   );
   const [invalid, setInvalid] = useState<string | null>(null);
 
@@ -85,7 +85,6 @@ function FieldEditor({ fieldKey, label, entry, onDone }: FieldEditorProps) {
       if (d === null) return setInvalid('Pick a date.');
       return onDone({ deadline: d });
     }
-    if (fieldKey === 'type') return onDone({ type: text as EntryType });
     if (fieldKey !== 'remarks' && !text) return setInvalid(`${label} can't be empty.`);
     return onDone({ [fieldKey]: text } as Overrides);
   };
@@ -107,21 +106,42 @@ function FieldEditor({ fieldKey, label, entry, onDone }: FieldEditorProps) {
     <li className="app-parsed-edit">
       <label className={`lg-field${invalid ? ' is-invalid' : ''}`}>
         <span className="lg-field__label">{label}</span>
-        {fieldKey === 'type' ? (
-          <select {...common} value={raw} onChange={(e) => setRaw(e.target.value)}>
-            {ENTRY_TYPES.map((t) => <option key={t}>{t}</option>)}
-          </select>
-        ) : (
-          <input
-            {...common}
-            type={fieldKey === 'deadline' ? 'date' : 'text'}
-            inputMode={fieldKey === 'amount' ? 'numeric' : undefined}
-            value={raw}
-            onChange={(e) => { setRaw(e.target.value); setInvalid(null); }}
-          />
-        )}
+        <input
+          {...common}
+          type={fieldKey === 'deadline' ? 'date' : 'text'}
+          inputMode={fieldKey === 'amount' ? 'numeric' : undefined}
+          value={raw}
+          onChange={(e) => { setRaw(e.target.value); setInvalid(null); }}
+        />
         {invalid && <span className="lg-field__help"><CircleAlert className="lg-icon lg-icon--sm" aria-hidden />{invalid}</span>}
       </label>
+    </li>
+  );
+}
+
+interface TypeRowProps {
+  readonly field: ParsedField<EntryType>;
+  readonly onPick: (type: EntryType) => void;
+}
+
+/** Type is always a dropdown, set to the app's guess until the user picks another. */
+function TypeRow({ field, onPick }: TypeRowProps) {
+  const Icon = STATE_ICON[field.state];
+  return (
+    <li className={`is-${field.state}`}>
+      <span className="lg-parsed__key">Type</span>
+      <span className="lg-parsed__val">
+        <select
+          className="lg-field__input app-type-select"
+          aria-label={`Type. ${STATE_LABEL[field.state]}`}
+          value={field.value ?? ENTRY_TYPES[0]}
+          onChange={(e) => onPick(e.target.value as EntryType)}
+        >
+          {ENTRY_TYPES.map((t) => <option key={t}>{t}</option>)}
+        </select>
+        {field.note && <span className="lg-parsed__note">{field.note}</span>}
+      </span>
+      <Icon className="lg-icon lg-parsed__state" aria-hidden />
     </li>
   );
 }
@@ -150,6 +170,7 @@ function ParsedCard({ index, total, entry, today, onEdit }: ParsedCardProps) {
       </div>
       <ul className="lg-parsed">
         {FIELDS.map(({ key, label }) => {
+          if (key === 'type') return <TypeRow key={key} field={entry.type} onPick={(type) => onEdit({ type })} />;
           if (editing === key) {
             return <FieldEditor key={key} fieldKey={key} label={label} entry={entry} onDone={(p) => { onEdit(p); setEditing(null); }} />;
           }

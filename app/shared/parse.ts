@@ -81,6 +81,16 @@ function readUnlabeledBlock(lines: readonly string[], today: number): Partial<Re
   return looksLikeEntry ? raw : {};
 }
 
+/**
+ * Reads a block that is still being typed, line by line in the labeled order. A second line that reads
+ * as a date means Remarks was left out. Used only when nothing else in the paste reads as an entry.
+ */
+function readPartialBlock(block: string, today: number): Partial<Record<Key, string>> {
+  const values = block.split('\n').map(cleanValue).filter(Boolean);
+  const order = values.length > 1 && parseDeadline(values[1], today) !== null ? ORDER_WITHOUT_REMARKS : ORDER_WITH_REMARKS;
+  return Object.fromEntries(values.slice(0, order.length).map((value, i) => [order[i], value]));
+}
+
 function readAnyBlock(block: string, today: number): Partial<Record<Key, string>> {
   const lines = block.split('\n');
   const labeled = readBlock(lines);
@@ -135,15 +145,25 @@ export function parseDeadline(raw: string, today: number): DeadlineGuess | null 
 }
 
 const PRESENTATION_RE = /\b(slides?|ppt|pptx|power\s?point|presentation)\b/i;
+const DISSERTATION_RE = /\b(dissertation|thesis)\b/i;
+
+/** Slides win over a dissertation: slides about a dissertation are still a presentation to make. */
+const GUESS_ORDER: readonly (readonly [RegExp, EntryType])[] = [
+  [PRESENTATION_RE, 'Presentation'],
+  [DISSERTATION_RE, 'Dissertation'],
+];
 
 export function guessType(remarks: string, details: string): ParsedField<EntryType> {
-  const hit = remarks.match(PRESENTATION_RE) ?? details.match(PRESENTATION_RE);
-  if (hit) return { value: 'Presentation', state: 'guessed', note: `Guessed from "${hit[0]}"` };
+  for (const [re, value] of GUESS_ORDER) {
+    const hit = remarks.match(re) ?? details.match(re);
+    if (hit) return { value, state: 'guessed', note: `Guessed from "${hit[0]}"` };
+  }
   return { value: 'Written Assignment', state: 'guessed', note: remarks ? `Guessed from "${remarks}"` : 'No slides mentioned' };
 }
 
 function explicitType(raw: string): EntryType | null {
   if (PRESENTATION_RE.test(raw)) return 'Presentation';
+  if (DISSERTATION_RE.test(raw)) return 'Dissertation';
   if (/written|essay|assignment|report/i.test(raw)) return 'Written Assignment';
   return null;
 }
@@ -191,15 +211,15 @@ function toEntry(raw: Partial<Record<Key, string>>, today: number): ParsedEntry 
 
 /**
  * Each block of lines separated by a blank line is one entry, labeled ("Key : value") or just the values
- * in the labeled order. Blocks that are neither are dropped.
+ * in the labeled order. Blocks that are neither are dropped, unless none reads: then the first block is
+ * read line by line, so an entry shows from the first typed characters.
  */
 export function parsePaste(text: string, today: number): ParsedEntry[] {
-  return text
-    .replace(/\r\n?/g, '\n')
-    .split(/\n\s*\n/)
-    .map((block) => readAnyBlock(block, today))
-    .filter((raw) => Object.keys(raw).length > 0)
-    .map((raw) => toEntry(raw, today));
+  const blocks = text.replace(/\r\n?/g, '\n').split(/\n\s*\n/);
+  const read = blocks.map((block) => readAnyBlock(block, today)).filter((raw) => Object.keys(raw).length > 0);
+  const first = blocks.find((block) => block.trim());
+  const raws = read.length > 0 || first === undefined ? read : [readPartialBlock(first, today)];
+  return raws.map((raw) => toEntry(raw, today));
 }
 
 export function isReady(entry: ParsedEntry): boolean {

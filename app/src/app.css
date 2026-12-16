@@ -53,6 +53,8 @@
 .app-add__main { padding-top: var(--space-12); padding-bottom: calc(3 * var(--space-48)); }
 .app-add__footer { position: fixed; padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px)); }
 .app-parsed-edit { padding: var(--space-12) var(--space-16); }
+/* The Type dropdown sits in a parsed row: shorter than a form control, with the note below it. */
+.app-type-select { display: block; height: 32px; margin: calc(-1 * var(--space-4)) 0 var(--space-4); }
 .app-login { min-height: 100vh; display: grid; place-items: center; padding: var(--space-24); }
 .app-login__card { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: var(--space-24); }
 .app-login__name { margin: 0; font-weight: 600; }
