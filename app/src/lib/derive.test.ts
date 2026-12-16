@@ -142,10 +142,10 @@ describe('filterEntries', () => {
   });
 
   // Deadlines in `sample`: row 3 = Dec 17, row 2 = Dec 12, row 6 = Dec 4, row 7 = Dec 1, row 5 = Nov 18, row 4 = none.
-  it('sorts every filter newest deadline first, with undated rows last', () => {
+  it('sorts newest deadline first, with undated rows last; Due instead goes soonest deadline first', () => {
     const shuffled = [sample[4], sample[0], sample[5], sample[2], sample[1], sample[3]];
     expect(filterEntries(shuffled, { status: 'all', by: [], q: '' }).map((e) => e.row)).toEqual([3, 2, 6, 7, 5, 4]);
-    expect(filterEntries(shuffled, { status: 'due', by: [], q: '' }).map((e) => e.row)).toEqual([3, 2, 4]);
+    expect(filterEntries(shuffled, { status: 'due', by: [], q: '' }).map((e) => e.row)).toEqual([2, 3, 4]);
     expect(filterEntries(sample, { status: 'owed', by: [], q: '' }).map((e) => e.row)).toEqual([5]);
     expect(filterEntries(sample, { status: 'paid', by: [], q: '' }).map((e) => e.row)).toEqual([6]);
   });
@@ -162,6 +162,7 @@ describe('filterEntries', () => {
       TODAY,
     );
     expect(filterEntries(sameDay, { status: 'all', by: [], q: '' }).map((e) => e.row)).toEqual([11, 12, 10, 13, 9]);
+    expect(filterEntries(sameDay, { status: 'due', by: [], q: '' }).map((e) => e.row)).toEqual([12, 10, 11, 13, 9]);
   });
 
   it('filters by doneBy (case-insensitive), month key, and search query across details/client/remarks/no', () => {

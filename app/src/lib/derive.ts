@@ -115,7 +115,10 @@ export function searchEntries<T extends ViewEntry>(list: readonly T[], query: st
 /** Newest deadline first, undated rows last; on the same date the row lower in the sheet (added later) comes first. */
 const byNewestDate = (a: Entry, b: Entry) => (b.deadline ?? -Infinity) - (a.deadline ?? -Infinity) || b.row - a.row;
 
-/** Every filter sorts the same way: see `byNewestDate`. */
+/** Due work comes soonest deadline first (most overdue at the top); same date, later sheet row first; undated last. */
+const bySoonestDate = (a: Entry, b: Entry) => (a.deadline ?? Infinity) - (b.deadline ?? Infinity) || b.row - a.row;
+
+/** Due sorts by `bySoonestDate`; every other filter by `byNewestDate`. */
 export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter): ViewEntry[] {
   const q = filter.q.trim().toLowerCase();
   const by = new Set(filter.by.map((b) => b.toLowerCase()));
@@ -125,5 +128,5 @@ export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter
     if (filter.month && (e.deadline === null || monthKey(e.deadline) !== filter.month)) return false;
     return matchesQuery(e, q);
   });
-  return result.sort(byNewestDate);
+  return result.sort(filter.status === 'due' ? bySoonestDate : byNewestDate);
 }
