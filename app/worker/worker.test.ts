@@ -134,6 +134,12 @@ describe('sheets client', () => {
     expect(batch!.requests[0]).toEqual({ appendDimension: { sheetId: 7, dimension: 'ROWS', length: 1 } });
     expect(batch!.requests[1].updateCells.start).toEqual({ sheetId: 7, rowIndex: 3, columnIndex: 0 });
     expect(batch!.requests[1].updateCells.rows[1].values[0].userEnteredValue).toEqual({ formulaValue: '=A4+1' });
+    // The new rows get the same thin black border as the rows above, on every cell from A to L.
+    const borders = batch!.requests[2].updateBorders;
+    expect(borders.range).toEqual({ sheetId: 7, startRowIndex: 3, endRowIndex: 5, startColumnIndex: 0, endColumnIndex: 12 });
+    for (const side of ['top', 'bottom', 'left', 'right', 'innerHorizontal', 'innerVertical']) {
+      expect(borders[side]).toEqual({ style: 'SOLID', width: 1, colorStyle: { rgbColor: {} } });
+    }
   });
 
   it('refuses to change a status when the row no longer holds the same entry', async () => {

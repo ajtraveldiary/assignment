@@ -6,6 +6,10 @@ import { buildRowCells, type NewEntry } from './rows';
 
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
 const FIRST_DATA_ROW = 2;
+/** Columns A to L, the ones every entry row fills. */
+const ENTRY_COLUMN_COUNT = Object.keys(COL).length;
+/** The thin black line the hand-made rows use; the tab hides gridlines, so a row without it looks unfinished. */
+const CELL_BORDER = { style: 'SOLID', width: 1, colorStyle: { rgbColor: {} } } as const;
 
 export class ConflictError extends Error {}
 
@@ -88,6 +92,17 @@ export function createSheets({ spreadsheetId, tab, getToken, fetcher = fetch }: 
         start: { sheetId: meta.sheetId, rowIndex: firstNew - 1, columnIndex: 0 },
         rows: entries.map((entry, i) => ({ values: buildRowCells(entry, firstNew + i) })),
         fields: 'userEnteredValue,userEnteredFormat.numberFormat',
+      },
+    });
+    requests.push({
+      updateBorders: {
+        range: { sheetId: meta.sheetId, startRowIndex: firstNew - 1, endRowIndex: lastNew, startColumnIndex: 0, endColumnIndex: ENTRY_COLUMN_COUNT },
+        top: CELL_BORDER,
+        bottom: CELL_BORDER,
+        left: CELL_BORDER,
+        right: CELL_BORDER,
+        innerHorizontal: CELL_BORDER,
+        innerVertical: CELL_BORDER,
       },
     });
     await call(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests }) });
