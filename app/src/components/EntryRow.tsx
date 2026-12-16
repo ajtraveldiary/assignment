@@ -37,7 +37,8 @@ function When({ entry, today }: { readonly entry: ViewEntry; readonly today: num
 
 /** One ledger line. Tapping it opens the entry's sheet. */
 export function EntryRow({ entry, today, onOpen }: EntryRowProps) {
-  const meta = [entry.client, shortType(entry.type), entry.remarks].filter(Boolean).join(' · ');
+  // Row number first: the line is cut with "…" when long, and the row is how to find it in the sheet.
+  const meta = [`Row ${entry.row}`, entry.client, shortType(entry.type), entry.remarks].filter(Boolean).join(' · ');
   return (
     <li>
       <button type="button" className="lg-entry app-entry-btn" onClick={() => onOpen(entry)}>
