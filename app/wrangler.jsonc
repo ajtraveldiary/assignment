@@ -12,8 +12,8 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    // Your copy of the sheet. Switch to the real "Assignment Data" sheet by changing this id.
-    "SHEET_ID": "1i98k26TExZ3nFGw8ZjqsLH1olRw_2uUOLiebz1irvwA",
+    // The production "Assignment Data" sheet. The test copy was 1i98k26TExZ3nFGw8ZjqsLH1olRw_2uUOLiebz1irvwA.
+    "SHEET_ID": "1KdftslT0ar_rbUflE4H6M1c67f7X33hgh2Ym0VvubM8",
     "SHEET_TAB": "Data"
   },
   // Secrets, set with `npx wrangler secret put <NAME>` (and in .dev.vars for local dev):
