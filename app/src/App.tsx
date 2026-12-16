@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ClientSheet } from './components/ClientSheet';
 import { EntrySheet } from './components/EntrySheet';
 import { InstallPrompt } from './components/InstallPrompt';
+import { PullToRefresh } from './components/PullToRefresh';
 import { owedByClient, type ClientOwed, type ViewEntry } from './lib/derive';
 import { api } from './lib/api';
 import { hrefFor, navigate, useRoute, type Screen } from './lib/router';
@@ -59,6 +60,7 @@ function Tabs() {
   const sheetOpen = entry !== null || client !== null;
   return (
     <>
+      <PullToRefresh disabled={sheetOpen} />
       <main className="lg-screen__body app-body" aria-busy={loading}>{body}</main>
       {!sheetOpen && (
         <button type="button" className="lg-fab lg-fab--docked" onClick={() => navigate('add')}>

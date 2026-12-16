@@ -13,6 +13,17 @@
 .app-top-end--tight .lg-screen__date { white-space: nowrap; }
 @media (max-width: 479px) { .app-top-end--tight .app-refresh__label { display: none; } }
 .app-spin { animation: app-spin 800ms linear infinite; }
+/* Pull-to-refresh: our own pull replaces the browser's, which would reload the whole page. */
+html { overscroll-behavior-y: contain; }
+/* The circle waits just above the top edge and drops in as the tab is pulled down. */
+.app-ptr {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) - 40px); left: 50%; z-index: 20;
+  width: 40px; height: 40px; margin-left: -20px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--surface); color: var(--text-muted); box-shadow: var(--shadow-float);
+  pointer-events: none; transition: transform 200ms ease-out, opacity 200ms ease-out;
+}
+.app-ptr--dragging { transition: none; }
+.app-ptr--ready { color: var(--primary); }
 @keyframes app-spin { to { transform: rotate(360deg); } }
 .app-entry-btn, .app-owe-btn, .app-parsed-btn, .app-bars-btn {
   width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
@@ -78,6 +89,8 @@ body.app-no-scroll { overflow: hidden; }
   .lg-nav--fixed .lg-nav__item[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--primary); }
   .lg-fab--docked { bottom: var(--space-24); right: max(var(--space-16), calc((100% - 1040px) / 2 + var(--space-16))); }
   .app-toast { bottom: var(--space-24); }
+  /* Touch tablets: the pull circle comes out from under the top bar rather than over it. */
+  .app-ptr { top: calc(var(--nav-h) - 40px); z-index: 9; }
 }
 @keyframes app-slide { from { transform: translateY(100%); } }
 @keyframes app-fade { from { opacity: 0; } }
