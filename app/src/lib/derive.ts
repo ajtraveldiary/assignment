@@ -112,7 +112,10 @@ export function searchEntries<T extends ViewEntry>(list: readonly T[], query: st
   return q ? list.filter((e) => matchesQuery(e, q)) : list;
 }
 
-/** Every filter keeps the Google Sheet's own order: first row first. */
+/** Newest deadline first, undated rows last; on the same date the row lower in the sheet (added later) comes first. */
+const byNewestDate = (a: Entry, b: Entry) => (b.deadline ?? -Infinity) - (a.deadline ?? -Infinity) || b.row - a.row;
+
+/** Every filter sorts the same way: see `byNewestDate`. */
 export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter): ViewEntry[] {
   const q = filter.q.trim().toLowerCase();
   const by = new Set(filter.by.map((b) => b.toLowerCase()));
@@ -122,5 +125,5 @@ export function filterEntries(entries: readonly ViewEntry[], filter: EntryFilter
     if (filter.month && (e.deadline === null || monthKey(e.deadline) !== filter.month)) return false;
     return matchesQuery(e, q);
   });
-  return result.sort((a, b) => a.row - b.row);
+  return result.sort(byNewestDate);
 }

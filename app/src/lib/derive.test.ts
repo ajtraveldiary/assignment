@@ -138,21 +138,36 @@ describe('filterEntries', () => {
 
   it('includes both due and overdue under the due filter', () => {
     const due = filterEntries(sample, { status: 'due', by: [], q: '' });
-    expect(due.map((e) => e.row)).toEqual([2, 3, 4]);
+    expect(due.map((e) => e.row).sort()).toEqual([2, 3, 4]);
   });
 
-  it('keeps the sheet order (row ascending) for every filter, whatever order the rows arrive in', () => {
+  // Deadlines in `sample`: row 3 = Dec 17, row 2 = Dec 12, row 6 = Dec 4, row 7 = Dec 1, row 5 = Nov 18, row 4 = none.
+  it('sorts every filter newest deadline first, with undated rows last', () => {
     const shuffled = [sample[4], sample[0], sample[5], sample[2], sample[1], sample[3]];
-    expect(filterEntries(shuffled, { status: 'all', by: [], q: '' }).map((e) => e.row)).toEqual([2, 3, 4, 5, 6, 7]);
-    expect(filterEntries(shuffled, { status: 'due', by: [], q: '' }).map((e) => e.row)).toEqual([2, 3, 4]);
+    expect(filterEntries(shuffled, { status: 'all', by: [], q: '' }).map((e) => e.row)).toEqual([3, 2, 6, 7, 5, 4]);
+    expect(filterEntries(shuffled, { status: 'due', by: [], q: '' }).map((e) => e.row)).toEqual([3, 2, 4]);
     expect(filterEntries(sample, { status: 'owed', by: [], q: '' }).map((e) => e.row)).toEqual([5]);
     expect(filterEntries(sample, { status: 'paid', by: [], q: '' }).map((e) => e.row)).toEqual([6]);
   });
 
+  it('puts the row lower in the sheet first when deadlines are the same', () => {
+    const sameDay = withStatus(
+      [
+        makeEntry({ row: 10, deadline: s(2026, 12, 10) }),
+        makeEntry({ row: 12, deadline: s(2026, 12, 10) }),
+        makeEntry({ row: 11, deadline: s(2026, 12, 11) }),
+        makeEntry({ row: 9, deadline: null }),
+        makeEntry({ row: 13, deadline: null }),
+      ],
+      TODAY,
+    );
+    expect(filterEntries(sameDay, { status: 'all', by: [], q: '' }).map((e) => e.row)).toEqual([11, 12, 10, 13, 9]);
+  });
+
   it('filters by doneBy (case-insensitive), month key, and search query across details/client/remarks/no', () => {
-    expect(filterEntries(sample, { status: 'all', by: ['subin', 'ANU'], q: '' }).map((e) => e.row)).toEqual([2, 3, 4, 6]);
-    expect(filterEntries(sample, { status: 'all', by: [], q: '', month: 'Dec 26' }).map((e) => e.row)).toEqual([2, 3, 6, 7]);
-    expect(filterEntries(sample, { status: 'all', by: [], q: '  meera  ' }).map((e) => e.row)).toEqual([2, 4, 6]);
+    expect(filterEntries(sample, { status: 'all', by: ['subin', 'ANU'], q: '' }).map((e) => e.row)).toEqual([3, 2, 6, 4]);
+    expect(filterEntries(sample, { status: 'all', by: [], q: '', month: 'Dec 26' }).map((e) => e.row)).toEqual([3, 2, 6, 7]);
+    expect(filterEntries(sample, { status: 'all', by: [], q: '  meera  ' }).map((e) => e.row)).toEqual([2, 6, 4]);
     expect(filterEntries(sample, { status: 'all', by: [], q: '12 SLIDES' }).map((e) => e.row)).toEqual([3]);
     expect(filterEntries(sample, { status: 'all', by: [], q: '104' }).map((e) => e.row)).toEqual([5]);
   });
